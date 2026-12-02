@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  // Pinned by tools/guards (strict_config): every exception below needs a reason and approval.
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    // Generated files, and guard fixtures that break the rules on purpose.
+    "includes": [
+      "**",
+      "!**/api-types.ts",
+      "!services/api/openapi.json",
+      "!tools/guards/tests/fixtures"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      // The app is React; rules for other frameworks misfire on React code.
+      "astro": "none",
+      "convex": "none",
+      "drizzle": "none",
+      "next": "none",
+      "qwik": "none",
+      "reactNative": "none",
+      "solid": "none",
+      "svelte": "none",
+      "tanstackQuery": "none",
+      "turborepo": "none",
+      "vue": "none"
+    },
+    "rules": {
+      "preset": "all",
+      "style": {
+        // Conditional rendering in JSX needs expressions; banning ternaries forces worse code.
+        "noTernary": "off",
+        // For translation catalogues; this app has one language.
+        "noJsxLiterals": "off"
+      },
+      "performance": {
+        // Inline handlers are idiomatic React and the re-render cost is irrelevant here.
+        "noJsxPropsBind": "off"
+      },
+      "correctness": {
+        // TypeScript already resolves every import; Biome misreads `export =` declarations
+        // such as React's and reports real exports (StrictMode) as missing.
+        "noUnresolvedImports": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // The theme file is the one place colours are defined.
+      "includes": ["apps/web/src/index.css"],
+      "linter": { "rules": { "style": { "noHexColors": "off" } } }
+    },
+    {
+      // Tool config files must default-export.
+      "includes": ["apps/web/vite.config.ts", "apps/web/playwright.config.ts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
+      // Playwright's option is spelled baseURL.
+      "includes": ["apps/web/playwright.config.ts"],
+      "linter": { "rules": { "style": { "useNamingConvention": "off" } } }
+    },
+    {
+      // Test inputs and expected values are literal by nature.
+      "includes": ["**/*.test.ts", "apps/web/e2e/**"],
+      "linter": { "rules": { "style": { "noMagicNumbers": "off" } } }
+    }
+  ],
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+"""Enforces which modules may touch files, the network and configuration."""
+
+import ast
+import re
+
+from daybook_guards.repo import Problem, Repo
+
+API = "services/api/src/daybook_api/"
+STORAGE = f"{API}storage/"
+STORAGE_MODULE = "daybook_api.storage"
+STORAGE_IMPORTERS = {f"{API}main.py", f"{API}service.py"}
+STORAGE_MAY_IMPORT = ("daybook_api.models", "daybook_api.users", STORAGE_MODULE)
+SETTINGS = f"{API}settings.py"
+FILE_MODULES = {"os", "shutil", "tempfile", "io", "glob"}
+FILE_METHODS = {
+    "open",
+    "read_text",
+    "write_text",
+    "read_bytes",
+    "write_bytes",
+    "unlink",
+    "rename",
+    "mkdir",
+    "rmdir",
+    "touch",
+    "glob",
+    "rglob",
+    "iterdir",
+}
+
+WEB = "apps/web/src/"
+WEB_DATA = f"{WEB}data/"
+WEB_DOMAIN = f"{WEB}domain/"
+FETCH = re.compile(r"\bfetch\b|\bXMLHttpRequest\b|\bWebSocket\b")
+ENV = re.compile(r"import\.meta\.env|process\.env")
+WEB_IMPORT = re.compile(r"""^\s*(?:import|export)\b[^"']*["']([^"']+)["']""")
+
+
+def check(repo: Repo) -> list[Problem]:
+    problems: list[Problem] = []
+    for name in repo.matching(".py", under=API):
+        problems.extend(_python_module(name, ast.parse(repo.text(name))))
+    for name in repo.matching(".ts", ".tsx", under=WEB):
+        problems.extend(_web_module(name, repo.lines(name)))
+    return problems
+
+
+def _python_module(name: str, tree: ast.Module) -> list[Problem]:
+    in_storage = name.startswith(STORAGE)
+    problems: list[Problem] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import | ast.ImportFrom):
+            problems.extend(
+                Problem(name, message, node.lineno)
+                for module in _imported(node)
+                if (message := _import_problem(name, module, in_storage=in_storage))
+            )
+        elif isinstance(node, ast.Call) and not in_storage and _is_file_call(node):
+            problems.append(Problem(name, "file access outside storage", node.lineno))
+    return problems
+
+
+def _imported(node: ast.Import | ast.ImportFrom) -> list[str]:
+    if isinstance(node, ast.Import):
+        return [alias.name for alias in node.names]
+    return [] if node.module is None else [node.module]
+
+
+def _import_problem(name: str, module: str, *, in_storage: bool) -> str | None:
+    if module == STORAGE_MODULE or module.startswith(f"{STORAGE_MODULE}."):
+        allowed = in_storage or name in STORAGE_IMPORTERS
+        return None if allowed else "only main and service use storage"
+    if in_storage:
+        allowed = not module.startswith("daybook_api") or module.startswith(STORAGE_MAY_IMPORT)
+        return None if allowed else f"storage must not import {module}"
+    # Settings reads the environment through os; lint bans that everywhere else.
+    if module.split(".", maxsplit=1)[0] in FILE_MODULES and (name, module) != (SETTINGS, "os"):
+        return f"file access via {module} outside storage"
+    return None
+
+
+def _is_file_call(node: ast.Call) -> bool:
+    function = node.func
+    if isinstance(function, ast.Name):
+        return function.id == "open"
+    return isinstance(function, ast.Attribute) and function.attr in FILE_METHODS
+
+
+def _web_module(name: str, lines: list[str]) -> list[Problem]:
+    problems: list[Problem] = []
+    for number, line in enumerate(lines, start=1):
+        if not name.startswith(WEB_DATA) and FETCH.search(line):
+            problems.append(Problem(name, "network access belongs in src/data", number))
+        if ENV.search(line):
+            problems.append(Problem(name, "the web app reads no environment settings", number))
+        target = WEB_IMPORT.match(line)
+        if name.startswith(WEB_DOMAIN) and target and not _is_domain_import(target.group(1)):
+            problems.append(Problem(name, "domain code imports only domain code", number))
+    return problems
+
+
+def _is_domain_import(target: str) -> bool:
+    return target.startswith("./") or target in {"fast-check", "vitest"}

@@ -1,0 +1,23 @@
+# Diary content never enters the repo.
+/data/
+*.diary
+*.sqlite
+*.sqlite3
+*.db
+
+# Tooling output
+node_modules/
+dist/
+coverage/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.verify/
+test-results/
+playwright-report/
+.DS_Store

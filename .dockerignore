@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.diary
+.git
+.verify
+data
+coverage
+test-results
+playwright-report
+.hypothesis
+.pytest_cache
+.ruff_cache

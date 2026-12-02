@@ -1,0 +1,9 @@
+[tool.ruff.lint]
+select = ["E"]
+ignore = ["D1", "ANN401"]
+
+[tool.pyright]
+typeCheckingMode = "basic"
+
+[tool.coverage.report]
+fail_under = 50

@@ -1,0 +1,11 @@
+{
+  // A weaker preset and an unapproved exception.
+  "files": { "includes": ["**"] },
+  "linter": {
+    "domains": {},
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noExplicitAny": "off" },
+    },
+  },
+}

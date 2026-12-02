@@ -1,0 +1,5 @@
+{
+  "workspaces": {
+    ".": { "ignore": ["src/**"] }
+  }
+}

@@ -1,0 +1,38 @@
+# Decisions
+
+Choices that code cannot show, with the reason. Change one only with the owner.
+
+## Product
+
+- One user, data keyed by user ID so more could be added. One entry per day: optional heading and
+  Markdown text (bold, italic, bulleted and numbered lists, links). Photos come in phase 4.
+- Screens follow Diarium: month calendar with the day list (the start screen), entry editor, year
+  grid, on this day, plus search.
+- No app lock, tags, ratings, location or "missing days" banner.
+- Future days cannot be written. The rule lives in the editor, not the API, because the phone and
+  the server can disagree about what today is.
+- Markdown lists are numbered with digits only, so a sentence starting "J. went" stays a sentence.
+
+## Data
+
+- Plain JSON files, one per day, rather than a database: readable without the app, trivially
+  backed up, identical locally and in the bucket.
+- Conflicts: the newer edit wins. The bucket (phase 3) keeps every version forever, so a lost
+  edit can be recovered.
+- No end-to-end encryption; the bucket is private to the owner's Google account.
+- Real diary content never enters the repo, and deploy automation cannot read the diary bucket.
+
+## Platform
+
+- Phases 1 and 2 run only locally, in the same container that phase 3 deploys to Cloud Run.
+- Android (phase 6) wraps the same web build with Capacitor and works offline.
+
+## Guardrails
+
+- Strictest presets for Biome, TypeScript, Ruff and Pyright; exceptions are listed with reasons in
+  the config and pinned by `tools/guards/src/daybook_guards/strict_config.py`.
+- Suppression caps start at zero and only go down.
+- Tests run on the host with locked versions rather than inside a test image: the guards need git,
+  and the container step already proves the shipped image works.
+- The web app keeps TypeScript 5.8 next to the root's TypeScript 7 only because openapi-typescript
+  needs the TypeScript 5 compiler API.

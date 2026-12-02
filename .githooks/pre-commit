@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Formatting and secrets on what is being committed; the full check runs before push.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+gitleaks git --staged --no-banner --redact
+node_modules/.bin/biome ci --error-on-warnings --linter-enabled=false .
+uv run --locked ruff format --check .
+uv run --locked python -m daybook_guards.cli

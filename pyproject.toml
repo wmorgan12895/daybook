@@ -1,0 +1,88 @@
+[project]
+name = "daybook-workspace"
+version = "0"
+requires-python = ">=3.13"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["services/api", "tools/guards"]
+
+[tool.uv.sources]
+daybook-api = { workspace = true }
+daybook-guards = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "daybook-api",
+  "daybook-guards",
+  "httpx2==2.17.0",
+  "hypothesis==6.170.27",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["tools/guards/tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  # Missing-docstring rules: names and types carry the meaning; mandatory docstrings become filler.
+  "D1",
+  # Pairs that contradict D211/D212 and the formatter.
+  "D203",
+  "D213",
+  "COM812",
+  # Copyright headers: personal project with no licensing requirement per file.
+  "CPY001",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["daybook_api", "daybook_guards"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "PLR2004", "INP001"]
+"services/api/src/daybook_api/settings.py" = ["TID251"]
+# The runner's job is calling tools by name; its arguments are fixed in the script.
+"tools/verify/run.py" = ["S603", "S607"]
+"tools/guards/src/daybook_guards/tests_collected.py" = ["S603"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.getenv".msg = "Read configuration through daybook_api.settings."
+"os.environ".msg = "Read configuration through daybook_api.settings."
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.pyright]
+include = ["services/api", "tools"]
+exclude = ["tools/guards/tests/fixtures", "**/node_modules", "**/.venv"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"
+reportImplicitOverride = "error"
+reportImportCycles = "error"
+reportPropertyTypeMismatch = "error"
+reportUninitializedInstanceVariable = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["services/api/tests", "tools/guards/tests"]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["daybook_api", "daybook_guards"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true

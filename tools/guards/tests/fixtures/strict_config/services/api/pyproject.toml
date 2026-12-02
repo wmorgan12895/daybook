@@ -1,0 +1,5 @@
+[project]
+name = "member"
+
+[tool.ruff.lint]
+ignore = ["ALL"]

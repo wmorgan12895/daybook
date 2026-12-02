@@ -1,0 +1,9 @@
+[project]
+name = "fixture"
+dependencies = ["requests>=2"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "fixture-member"]
+
+[tool.uv.sources]
+fixture-member = { workspace = true }

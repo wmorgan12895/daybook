@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Pinned by tools/guards (strict_config). Each ignore needs a reason.
+  "workspaces": {
+    ".": {
+      // Guard fixtures break rules on purpose and are read as text, never imported.
+      "ignore": ["tools/guards/tests/fixtures/**"],
+      // Called from the justfile, never imported.
+      "ignoreDependencies": ["@biomejs/biome", "pyright"]
+    },
+    "apps/web": {
+      // Generated from services/api/openapi.json; unused parts are expected.
+      "ignore": ["src/data/api-types.ts"],
+      // Called from the justfile, never imported.
+      "ignoreDependencies": ["openapi-typescript"]
+    }
+  }
+}
