@@ -18,7 +18,9 @@ ENV UV_COMPILE_BYTECODE=1 \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY services/api services/api
+# uv needs every workspace member present to read the lock, even those it does not install.
 COPY tools/guards tools/guards
+COPY tools/seed tools/seed
 RUN uv sync --locked --no-dev --no-editable --package daybook-api \
     && rm -rf services tools /root/.cache
 COPY --from=web /repo/apps/web/dist /app/static

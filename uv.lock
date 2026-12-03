@@ -6,6 +6,7 @@ requires-python = ">=3.13"
 members = [
     "daybook-api",
     "daybook-guards",
+    "daybook-seed",
     "daybook-workspace",
 ]
 
@@ -177,6 +178,17 @@ version = "0.1.0"
 source = { editable = "tools/guards" }
 
 [[package]]
+name = "daybook-seed"
+version = "0.1.0"
+source = { editable = "tools/seed" }
+dependencies = [
+    { name = "daybook-api" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "daybook-api", editable = "services/api" }]
+
+[[package]]
 name = "daybook-workspace"
 version = "0"
 source = { virtual = "." }
@@ -185,6 +197,7 @@ source = { virtual = "." }
 dev = [
     { name = "daybook-api" },
     { name = "daybook-guards" },
+    { name = "daybook-seed" },
     { name = "httpx2" },
     { name = "hypothesis" },
     { name = "pytest" },
@@ -198,6 +211,7 @@ dev = [
 dev = [
     { name = "daybook-api", editable = "services/api" },
     { name = "daybook-guards", editable = "tools/guards" },
+    { name = "daybook-seed", editable = "tools/seed" },
     { name = "httpx2", specifier = "==2.17.0" },
     { name = "hypothesis", specifier = "==6.170.27" },
     { name = "pytest", specifier = "==9.2.0" },

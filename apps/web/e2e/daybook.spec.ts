@@ -93,10 +93,39 @@ it("search finds entries containing every word, ignoring case", async ({ page })
   await capture(page, "search");
 });
 
+it("settings switches the theme and remembers it", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page.getByRole("radio", { name: "Forest" })).toBeChecked();
+  await page.getByText("Paper").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
+
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Paper" })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
+  await capture(page, "settings");
+});
+
+it.describe("on a wide screen", () => {
+  it.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
+
+  it("the day list scrolls on its own, beside the entry", async ({ page }) => {
+    await page.goto("/day/2026-11-26");
+    const days = page.getByRole("region", { name: "Days" });
+    await days.hover();
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(() => days.evaluate((list) => list.scrollTop)).toBeGreaterThan(0);
+    await expect(page.getByRole("heading", { name: "November 2026" })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Thu, Nov 26, 26" })).toBeInViewport();
+    expect(await page.evaluate(() => globalThis.scrollY)).toBe(0);
+    await capture(page, "wide-day");
+  });
+});
+
 for (const [label, heading] of [
   ["Calendar", "Calendar"],
   ["On this day", "On this day"],
   ["Search", "Search"],
+  ["Settings", "Settings"],
 ] as const) {
   it(`the menu opens ${label}`, async ({ page }) => {
     await page.goto("/");

@@ -39,7 +39,7 @@ export function DiaryPane({
     .reverse();
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-full flex-col md:h-full md:min-h-0">
       <TopBar
         leading={<NavMenu />}
         title={formatMonthTitle(yearMonth)}
@@ -73,7 +73,7 @@ export function DiaryPane({
           yearMonth={yearMonth}
         />
       </div>
-      <section aria-label="Days" className="flex-1">
+      <section aria-label="Days" className="flex-1 md:min-h-0 md:overflow-y-auto">
         {days.map((date) => (
           <DayRow date={date} entry={entries.get(date)} key={date} />
         ))}

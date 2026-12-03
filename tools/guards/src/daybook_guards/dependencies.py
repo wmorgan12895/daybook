@@ -43,14 +43,19 @@ def _listed(repo: Repo) -> tuple[set[Dependency], list[Problem]]:
 
 def _used(repo: Repo) -> set[Dependency]:
     used: set[Dependency] = set()
+    pyprojects = [name for name in repo.files if name.endswith("pyproject.toml")]
+    workspace = {str(dig(repo.toml(name), "project", "name")) for name in pyprojects} | {
+        source
+        for name in pyprojects
+        for source in as_table(dig(repo.toml(name), "tool", "uv", "sources"))
+    }
     for name in repo.files:
         if name.endswith("package.json") and "node_modules/" not in name:
             manifest = repo.json(name)
             used |= {(dep, "npm", "runtime") for dep in as_table(manifest.get("dependencies"))}
             used |= {(dep, "npm", "dev") for dep in as_table(manifest.get("devDependencies"))}
-        elif name.endswith("pyproject.toml"):
+        elif name in pyprojects:
             manifest = repo.toml(name)
-            workspace = set(as_table(dig(manifest, "tool", "uv", "sources")))
             runtime = as_strings(dig(manifest, "project", "dependencies"))
             used |= {(dep, "python", "runtime") for dep in _names(runtime) - workspace}
             for group in as_table(manifest.get("dependency-groups")).values():

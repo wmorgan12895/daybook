@@ -9,8 +9,8 @@ export function HomeScreen() {
   const yearMonth = parseYearMonth(params.get("month") ?? "") ?? yearMonthOf(today);
 
   return (
-    <div className="md:grid md:min-h-full md:grid-cols-[minmax(0,28rem)_1fr]">
-      <div className="md:border-border md:border-r">
+    <div className="md:grid md:h-dvh md:grid-cols-[minmax(0,28rem)_1fr] md:grid-rows-[minmax(0,1fr)]">
+      <div className="md:min-h-0 md:border-border md:border-r">
         <DiaryPane
           onMonthChange={(next) => setParams({ month: formatYearMonth(next) })}
           showNewEntryButton={true}

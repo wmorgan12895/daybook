@@ -29,14 +29,21 @@ contracts:
     uv run python -m daybook_api.openapi_snapshot > services/api/openapi.json
     cd {{web}} && {{bin}}/openapi-typescript ../../services/api/openapi.json -o src/data/api-types.ts
 
-# API on :8080 with local data, and the Vite dev server on :5173 proxying to it.
-dev:
+# Replace dev-data with a fresh synthetic diary covering the last few years.
+seed:
+    uv run --locked daybook-seed dev-data
+
+# API on :8080 with the synthetic diary, and the Vite dev server on :5173 proxying to it.
+dev: _seeded
     trap 'kill 0' EXIT; \
-    DAYBOOK_ENV=local DAYBOOK_DATA_DIR=data uv run uvicorn daybook_api.main:create_app \
+    DAYBOOK_ENV=local DAYBOOK_DATA_DIR=dev-data uv run uvicorn daybook_api.main:create_app \
       --factory --port 8080 --reload --reload-dir services/api/src & \
     (cd {{web}} && {{bin}}/vite) & \
     wait
 
-# The production container on http://localhost:8080, storing entries in ./data.
-up:
+# The production container on http://localhost:8080, using the synthetic diary.
+up: _seeded
     docker compose up --build
+
+_seeded:
+    [ -d dev-data ] || just seed

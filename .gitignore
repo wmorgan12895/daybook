@@ -1,5 +1,6 @@
 # Diary content never enters the repo.
 /data/
+/dev-data/
 *.diary
 *.sqlite
 *.sqlite3

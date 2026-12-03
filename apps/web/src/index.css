@@ -14,6 +14,64 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/* Themes, chosen in Settings. Each also applies to any element carrying data-theme, which is how
+   the Settings screen previews them. The ids must match src/settings/theme.ts. */
+[data-theme="forest"] {
+  color-scheme: dark;
+  --color-background: #0f130e;
+  --color-surface: #1d221b;
+  --color-surface-raised: #262c23;
+  --color-border: #2c3329;
+  --color-foreground: #e3e7dc;
+  --color-muted: #9da396;
+  --color-accent: #b6cf9b;
+  --color-accent-foreground: #1b2912;
+  --color-tile: #b6cf9b;
+  --color-tile-empty: #1a1f18;
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --color-background: #0d1117;
+  --color-surface: #161c27;
+  --color-surface-raised: #1f2633;
+  --color-border: #273042;
+  --color-foreground: #e2e6ef;
+  --color-muted: #8f99ab;
+  --color-accent: #9db4ff;
+  --color-accent-foreground: #101a3a;
+  --color-tile: #9db4ff;
+  --color-tile-empty: #151b26;
+}
+
+[data-theme="ember"] {
+  color-scheme: dark;
+  --color-background: #15100c;
+  --color-surface: #221a14;
+  --color-surface-raised: #2c221a;
+  --color-border: #352a20;
+  --color-foreground: #efe6dc;
+  --color-muted: #a8998a;
+  --color-accent: #f0b36b;
+  --color-accent-foreground: #2e1b06;
+  --color-tile: #f0b36b;
+  --color-tile-empty: #1d1611;
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --color-background: #f7f5ef;
+  --color-surface: #ebe7dc;
+  --color-surface-raised: #e0dbcd;
+  --color-border: #d6d0c0;
+  --color-foreground: #23211c;
+  --color-muted: #6b665b;
+  --color-accent: #4f6b2f;
+  --color-accent-foreground: #ffffff;
+  --color-tile: #6f8f4b;
+  --color-tile-empty: #e5e1d6;
+}
+
 html,
 body,
 #root {

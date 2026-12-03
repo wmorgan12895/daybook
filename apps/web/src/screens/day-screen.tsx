@@ -28,8 +28,8 @@ function DayScreen() {
 function DayLayout({ date }: { readonly date: IsoDate }) {
   const [sideMonth, setSideMonth] = useState(yearMonthOf(date));
   return (
-    <div className="md:grid md:min-h-full md:grid-cols-[minmax(0,28rem)_1fr]">
-      <aside className="hidden md:block md:border-border md:border-r">
+    <div className="md:grid md:h-dvh md:grid-cols-[minmax(0,28rem)_1fr] md:grid-rows-[minmax(0,1fr)]">
+      <aside className="hidden md:block md:min-h-0 md:border-border md:border-r">
         <DiaryPane
           onMonthChange={setSideMonth}
           selected={date}
@@ -49,7 +49,7 @@ function EntryPane({ date }: { readonly date: IsoDate }) {
   const isFuture = date > today;
 
   return (
-    <main className="flex min-h-full flex-col">
+    <main className="flex min-h-full flex-col md:min-h-0 md:overflow-y-auto">
       <TopBar
         leading={
           <Link

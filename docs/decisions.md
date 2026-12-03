@@ -12,6 +12,10 @@ Choices that code cannot show, with the reason. Change one only with the owner.
 - Future days cannot be written. The rule lives in the editor, not the API, because the phone and
   the server can disagree about what today is.
 - Markdown lists are numbered with digits only, so a sentence starting "J. went" stays a sentence.
+- The theme is a per-device preference kept in the browser, not part of the diary, so the API and
+  entry format do not change for it.
+- Local development always uses a synthetic diary, never real entries, so the real diary (in the
+  cloud from phase 3) and the test one cannot be confused.
 
 ## Data
 

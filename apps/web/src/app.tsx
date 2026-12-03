@@ -7,6 +7,7 @@ import { DayScreen } from "./screens/day-screen.tsx";
 import { HomeScreen } from "./screens/home-screen.tsx";
 import { OnThisDayScreen } from "./screens/on-this-day-screen.tsx";
 import { SearchScreen } from "./screens/search-screen.tsx";
+import { SettingsScreen } from "./screens/settings-screen.tsx";
 import { YearScreen } from "./screens/year-screen.tsx";
 
 const repository = apiRepository();
@@ -33,6 +34,7 @@ export function App() {
             <Route element={<YearScreen />} path="/calendar" />
             <Route element={<OnThisDayScreen />} path="/on-this-day" />
             <Route element={<SearchScreen />} path="/search" />
+            <Route element={<SettingsScreen />} path="/settings" />
             <Route element={<Navigate replace={true} to="/" />} path="*" />
           </Routes>
         </LoadGate>

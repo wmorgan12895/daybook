@@ -89,10 +89,12 @@ def test_strict_config_reports_missing_files(tmp_path: Path) -> None:
 
 
 def test_private_data_is_never_committed(tmp_path: Path) -> None:
-    repo = Repo(tmp_path, ("notes.diary", "data/users/local/x.json", "Backup.SQLITE", "ok.md"))
+    files = ("notes.diary", "data/users/local/x.json", "dev-data/.daybook-seed", "Backup.SQLITE")
+    repo = Repo(tmp_path, (*files, "ok.md"))
     assert messages(private_data.check(repo)) == {
         "notes.diary: private data must never be committed",
         "data/users/local/x.json: private data must never be committed",
+        "dev-data/.daybook-seed: private data must never be committed",
         "Backup.SQLITE: private data must never be committed",
     }
 

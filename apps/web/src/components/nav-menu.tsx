@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, History, Menu, Search, X } from "lucide-react";
+import { BookOpen, CalendarDays, History, Menu, Search, Settings, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router";
 import { Button } from "./ui/button.tsx";
@@ -8,6 +8,7 @@ const LINKS = [
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/on-this-day", label: "On this day", icon: History },
   { to: "/search", label: "Search", icon: Search },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function NavMenu() {

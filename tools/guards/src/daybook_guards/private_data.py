@@ -3,7 +3,7 @@
 from daybook_guards.repo import Problem, Repo
 
 PRIVATE_SUFFIXES = (".diary", ".sqlite", ".sqlite3", ".db")
-PRIVATE_FOLDERS = ("data/", ".verify/")
+PRIVATE_FOLDERS = ("data/", "dev-data/", ".verify/")
 
 
 def check(repo: Repo) -> list[Problem]:

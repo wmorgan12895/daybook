@@ -33,6 +33,8 @@ PORT = 18080
 BOOT_SECONDS = 30
 OUTPUT_TAIL = 60
 PY = sys.executable
+# Each container step needs the one before it; a failed build must not boot a stale image.
+SEQUENTIAL = "container"
 
 
 @dataclass
@@ -193,7 +195,10 @@ def main() -> int:
         for group, actions in groups(update_screenshots=args.update_screenshots).items():
             if args.only not in {None, group}:
                 continue
-            steps.extend(run_step(name, action) for name, action in actions)
+            for name, action in actions:
+                steps.append(run_step(name, action))
+                if group == SEQUENTIAL and not steps[-1].ok:
+                    break
             if not all(step.ok for step in steps):
                 break
     finally:

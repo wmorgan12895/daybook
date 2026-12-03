@@ -7,16 +7,18 @@ requires-python = ">=3.13"
 package = false
 
 [tool.uv.workspace]
-members = ["services/api", "tools/guards"]
+members = ["services/api", "tools/guards", "tools/seed"]
 
 [tool.uv.sources]
 daybook-api = { workspace = true }
 daybook-guards = { workspace = true }
+daybook-seed = { workspace = true }
 
 [dependency-groups]
 dev = [
   "daybook-api",
   "daybook-guards",
+  "daybook-seed",
   "httpx2==2.17.0",
   "hypothesis==6.170.27",
   "pytest==9.2.0",
@@ -43,7 +45,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["daybook_api", "daybook_guards"]
+known-first-party = ["daybook_api", "daybook_guards", "daybook_seed"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "PLR2004", "INP001"]
@@ -73,14 +75,14 @@ reportPropertyTypeMismatch = "error"
 reportUninitializedInstanceVariable = "error"
 
 [tool.pytest.ini_options]
-testpaths = ["services/api/tests", "tools/guards/tests"]
+testpaths = ["services/api/tests", "tools/guards/tests", "tools/seed/tests"]
 addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib"]
 xfail_strict = true
 filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["daybook_api", "daybook_guards"]
+source = ["daybook_api", "daybook_guards", "daybook_seed"]
 
 [tool.coverage.report]
 fail_under = 90

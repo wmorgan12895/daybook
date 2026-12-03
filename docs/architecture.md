@@ -11,6 +11,9 @@ One container serves the website and the API from the same origin.
 - `services/api/openapi.json` is the committed contract. `apps/web/src/data/api-types.ts` is
   generated from it by `just contracts`, and verify fails if either drifts.
 - `tools/guards`: the repo's own checks. `tools/verify/run.py`: the single verify command.
+- `tools/seed`: writes the synthetic development diary through the API's own model and storage,
+  so it always matches the real format. Verify uses its own small, fixed fixture instead
+  (`tools/verify/fixtures`), so screenshots never change with the date.
 
 ## Storage
 
