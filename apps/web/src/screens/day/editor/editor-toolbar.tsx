@@ -1,5 +1,6 @@
 import { type Editor, useEditorState } from "@tiptap/react";
 import { Bold, Italic, List, ListOrdered } from "lucide-react";
+import type { MouseEvent } from "react";
 import { Button } from "../../../design-system/controls/button.tsx";
 import { Toolbar } from "../../../design-system/layout/toolbar.tsx";
 
@@ -30,6 +31,11 @@ const TOOLS = [
   },
 ] as const;
 
+/** Tiptap refocuses the text a frame late, so a tool never takes focus from it. */
+function keepFocusInText(event: MouseEvent) {
+  event.preventDefault();
+}
+
 export function EditorToolbar({ editor }: { readonly editor: Editor }) {
   const active = useEditorState({
     editor,
@@ -50,6 +56,7 @@ export function EditorToolbar({ editor }: { readonly editor: Editor }) {
           aria-pressed={active[key]}
           key={key}
           onClick={toggle}
+          onMouseDown={keepFocusInText}
           size="icon"
           variant="ghost"
         >
