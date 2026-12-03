@@ -106,6 +106,11 @@ function weekdayIndex(date: IsoDate): number {
   return toUtc(date).getUTCDay();
 }
 
+/** Weekday columns before the 1st in a Sunday-first calendar. */
+function monthStartWeekday(yearMonth: YearMonth): number {
+  return weekdayIndex(isoDate(yearMonth.year, yearMonth.month, 1));
+}
+
 function isLeapYear(year: number): boolean {
   return daysInMonth({ year, month: FEBRUARY }) === LEAP_DAY;
 }
@@ -166,6 +171,7 @@ export {
   isoDate,
   localToday,
   monthDates,
+  monthStartWeekday,
   parseIsoDate,
   parseYearMonth,
   WEEKDAY_NAMES,

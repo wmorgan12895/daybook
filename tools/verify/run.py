@@ -73,6 +73,17 @@ def types_match_snapshot() -> tuple[bool, str]:
     return True, "api-types.ts matches openapi.json"
 
 
+def biome_has_no_infos() -> tuple[bool, str]:
+    """`biome ci` passes on info-level findings, which include the function length limit."""
+    _, output = command(
+        BIN / "biome", "lint", "--diagnostic-level=info", "--reporter=github", "--colors=off", "."
+    )()
+    findings = [line for line in output.splitlines() if line.startswith("::")]
+    if findings:
+        return False, "\n".join(findings)
+    return True, "no info-level findings"
+
+
 def boot_container() -> tuple[bool, str]:
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True, check=False)
     data = Path(tempfile.mkdtemp(prefix="daybook-verify-"))
@@ -128,6 +139,7 @@ def groups(*, update_screenshots: bool) -> dict[str, list[tuple[str, Action]]]:
     return {
         "static": [
             ("biome", command(BIN / "biome", "ci", "--error-on-warnings", "--colors=off", ".")),
+            ("biome infos", biome_has_no_infos),
             ("ruff format", command(PY, "-m", "ruff", "format", "--check", ".")),
             ("ruff lint", command(PY, "-m", "ruff", "check", ".")),
             ("pyright", command(BIN / "pyright")),

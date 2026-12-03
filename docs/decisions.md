@@ -40,3 +40,18 @@ Choices that code cannot show, with the reason. Change one only with the owner.
   and the container step already proves the shipped image works.
 - The web app keeps TypeScript 5.8 next to the root's TypeScript 7 only because openapi-typescript
   needs the TypeScript 5 compiler API.
+- Coverage floors are 75%: high enough to catch an untested module, low enough that nobody pads
+  toward them with tests the test criteria would delete.
+- Biome's `all` preset reports some rules, including the 50-line function limit, only as
+  information, which `biome ci` lets through; verify fails on any of them instead.
+
+## Code style
+
+- Tailwind is for the component library, not for every element: it lives in the design system,
+  and feature code composes those components. A per-file ratchet, rather than a hard folder ban,
+  holds feature code at its baseline (zero today), so a rare exception can be approved.
+- A look only one feature has is written with vanilla-extract in a `*.css.ts` beside the
+  component: typed, compiled to plain CSS, tokens only. Chosen over CSS Modules (untyped under
+  the strict TypeScript settings) and styled-components (a runtime cost).
+- Zod checks everything entering the app: API responses, browser storage and URL parameters. The
+  API schema is checked against the generated OpenAPI types, so the two cannot drift apart.

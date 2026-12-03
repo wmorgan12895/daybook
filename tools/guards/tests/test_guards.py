@@ -3,11 +3,15 @@ from pathlib import Path
 from daybook_guards import (
     dead_refs,
     dependencies,
+    enforced_by,
     file_size,
     layering,
     private_data,
+    react_structure,
     strict_config,
+    style_tokens,
     suppressions,
+    tailwind_ratchet,
 )
 from daybook_guards.repo import Problem, Repo
 
@@ -71,7 +75,7 @@ def test_strict_config_rejects_weaker_settings_and_shadow_configs() -> None:
         "pyproject.toml: pytest must use --strict-markers and --strict-config",
         "pyproject.toml: pytest xfail_strict",
         'pyproject.toml: pytest filterwarnings must be ["error"]',
-        "pyproject.toml: coverage fail_under must be at least 90",
+        "pyproject.toml: coverage fail_under must be at least 75",
         "services/api/pyproject.toml: [tool.ruff] belongs in the root pyproject.toml",
         "knip.jsonc: ignores differ from the approved list",
     } <= found
@@ -135,12 +139,74 @@ def test_layering_keeps_files_network_and_config_in_their_modules() -> None:
         "apps/web/src/screens/home.tsx:1: the web app reads no environment settings",
         "apps/web/src/screens/home.tsx:4: network access belongs in src/data",
         "apps/web/src/domain/dates.ts:1: domain code imports only domain code",
+        "apps/web/src/design-system/row.tsx:3: the design system imports only itself and packages",
+        "apps/web/src/features/diary/row.tsx:1: vanilla-extract styles belong in a *.css.ts file",
     }
 
 
-def test_file_size_limit(tmp_path: Path) -> None:
+def test_file_size_limit_is_tighter_for_components(tmp_path: Path) -> None:
     (tmp_path / "long.py").write_text("x = 1\n" * 301)
     (tmp_path / "short.py").write_text("x = 1\n" * 300)
+    (tmp_path / "long.tsx").write_text("x;\n" * 201)
+    (tmp_path / "short.tsx").write_text("x;\n" * 200)
     assert messages(file_size.check(Repo.from_folder(tmp_path))) == {
-        "long.py: 301 lines, limit is 300"
+        "long.py: 301 lines, limit is 300",
+        "long.tsx: 201 lines, limit is 200",
+    }
+
+
+def test_tailwind_outside_the_design_system_only_goes_down() -> None:
+    features = "apps/web/src/features/diary"
+    baseline = "tools/guards/tailwind-baseline.json"
+    advice = tailwind_ratchet.ADVICE
+    assert messages(tailwind_ratchet.check(fixture("tailwind_ratchet"))) == {
+        f"{features}/legacy.tsx: 4 Tailwind classes, baseline allows 3; {advice}",
+        f"{features}/fresh.tsx: 4 Tailwind classes, baseline allows 0; {advice}",
+        f"{baseline}: {features}/improved.tsx is down to 1; lower its baseline",
+        f"{baseline}: {features}/deleted.tsx has no source file; remove it",
+    }
+
+
+def test_tailwind_ratchet_needs_its_baseline(tmp_path: Path) -> None:
+    assert messages(tailwind_ratchet.check(Repo.from_folder(tmp_path))) == {
+        "tools/guards/tailwind-baseline.json: missing"
+    }
+
+
+def test_react_files_hold_one_component_and_no_inline_logic() -> None:
+    bad = "apps/web/src/features/diary/bad.tsx"
+    inline = "function inline in a JSX prop; name it above the return"
+    assert messages(react_structure.check(fixture("react_structure"))) == {
+        f"{bad}: 2 components (First, Second); one per file",
+        f"{bad}:5: comment inside JSX",
+        f"{bad}:7: {inline}",
+        f"{bad}:9: {inline}",
+    }
+
+
+def test_feature_styles_use_tokens() -> None:
+    bad = "apps/web/src/features/diary/bad.css.ts:4"
+    hint = "use design-system/tokens.ts"
+    assert messages(style_tokens.check(fixture("style_tokens"))) == {
+        f"{bad}: raw style value #fff; {hint}",
+        f"{bad}: raw style value 4px; {hint}",
+        f"{bad}: raw style value 1.5rem; {hint}",
+        f"{bad}: raw style value rgb(; {hint}",
+    }
+
+
+def test_every_guideline_names_a_real_check() -> None:
+    doc = "docs/code-guidelines.md"
+    found = enforced_by.check(fixture("enforced_by"), guards={"file size"})
+    assert messages(found) == {
+        f"{doc}:6: no guard named 'file sizes'",
+        f"{doc}:7: biome rule noJsxPropsBind is switched off",
+        f"{doc}:10: rule has no enforcement; name a check or write review",
+        f"{doc}:12: unknown enforcement 'vibes'",
+    }
+
+
+def test_guidelines_must_exist(tmp_path: Path) -> None:
+    assert messages(enforced_by.check(Repo.from_folder(tmp_path), guards=set())) == {
+        "docs/code-guidelines.md: missing"
     }

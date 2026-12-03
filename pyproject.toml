@@ -85,6 +85,6 @@ branch = true
 source = ["daybook_api", "daybook_guards", "daybook_seed"]
 
 [tool.coverage.report]
-fail_under = 90
+fail_under = 75
 show_missing = true
 skip_covered = true

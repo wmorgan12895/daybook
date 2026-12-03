@@ -2,9 +2,15 @@
 
 One container serves the website and the API from the same origin.
 
-- `apps/web`: React app. `apps/web/src/domain` holds pure date, text and search rules;
-  `apps/web/src/data` is the only code that talks to the API; `apps/web/src/screens` are the
-  routes; `apps/web/src/editor` is the Markdown editor.
+- `apps/web`: React app, in `apps/web/src`:
+  - `domain`: pure date, text and search rules, no React.
+  - `data`: the only code that talks to the API; responses are validated with Zod.
+  - `contexts`: the entries context, loaded once at the top of the tree.
+  - `routing`: paths and the Zod readers for URL parameters.
+  - `design-system`: tokens, themes and every shared component. Tailwind lives here.
+  - `features`: one folder per area (diary, entry, year, on this day, search, settings,
+    navigation), built from design-system components plus co-located `*.css.ts` styles.
+  - `app`: the router and the loading gate.
 - `services/api`: FastAPI. Requests flow `routes -> service -> storage`; only
   `services/api/src/daybook_api/storage` touches files. `services/api/src/daybook_api/settings.py`
   is the only reader of environment variables.

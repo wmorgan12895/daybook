@@ -2,8 +2,6 @@ import { expect, test as it, type Page } from "@playwright/test";
 
 const LOCAL_ORIGIN = "http://127.0.0.1:18080";
 const FIXED_NOW = new Date("2026-11-28T09:00:00-05:00");
-const FILLED_TILE = /bg-tile /u;
-const EMPTY_TILE = /bg-tile-empty/u;
 const THANKSGIVING_RESULT = /Thu, Nov 26, 26/u;
 const LATE_NOVEMBER_RESULT = /Nov 2\d/u;
 const blocked: string[] = [];
@@ -72,8 +70,8 @@ it("the year grid fills days that have entries", async ({ page }) => {
   await page.goto("/calendar");
   await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
   const november = page.getByRole("region", { name: "November 2026" });
-  await expect(november.getByRole("link", { name: "2026-11-26" })).toHaveClass(FILLED_TILE);
-  await expect(november.getByRole("link", { name: "2026-11-25" })).toHaveClass(EMPTY_TILE);
+  await expect(november.getByRole("link", { name: "2026-11-26, has entry" })).toBeVisible();
+  await expect(november.getByRole("link", { name: "2026-11-25", exact: true })).toBeVisible();
   await capture(page, "year");
 });
 

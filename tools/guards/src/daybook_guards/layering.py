@@ -1,4 +1,4 @@
-"""Enforces which modules may touch files, the network and configuration."""
+"""Enforces which modules may touch files, the network, configuration and each other."""
 
 import ast
 import re
@@ -31,9 +31,11 @@ FILE_METHODS = {
 WEB = "apps/web/src/"
 WEB_DATA = f"{WEB}data/"
 WEB_DOMAIN = f"{WEB}domain/"
+WEB_DESIGN_SYSTEM = f"{WEB}design-system/"
+VANILLA_EXTRACT = "@vanilla-extract/css"
 FETCH = re.compile(r"\bfetch\b|\bXMLHttpRequest\b|\bWebSocket\b")
 ENV = re.compile(r"import\.meta\.env|process\.env")
-WEB_IMPORT = re.compile(r"""^\s*(?:import|export)\b[^"']*["']([^"']+)["']""")
+WEB_IMPORT = re.compile(r"""^\s*(?:(?:import|export)\b[^"']*|\}\s*from\s*)["']([^"']+)["']""")
 
 
 def check(repo: Repo) -> list[Problem]:
@@ -94,9 +96,19 @@ def _web_module(name: str, lines: list[str]) -> list[Problem]:
         if ENV.search(line):
             problems.append(Problem(name, "the web app reads no environment settings", number))
         target = WEB_IMPORT.match(line)
-        if name.startswith(WEB_DOMAIN) and target and not _is_domain_import(target.group(1)):
-            problems.append(Problem(name, "domain code imports only domain code", number))
+        if target and (message := _web_import_problem(name, target.group(1))):
+            problems.append(Problem(name, message, number))
     return problems
+
+
+def _web_import_problem(name: str, target: str) -> str | None:
+    if name.startswith(WEB_DOMAIN) and not _is_domain_import(target):
+        return "domain code imports only domain code"
+    if name.startswith(WEB_DESIGN_SYSTEM) and target.startswith("../"):
+        return "the design system imports only itself and packages"
+    if target == VANILLA_EXTRACT and not name.endswith(".css.ts"):
+        return "vanilla-extract styles belong in a *.css.ts file"
+    return None
 
 
 def _is_domain_import(target: str) -> bool:

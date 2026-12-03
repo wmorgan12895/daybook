@@ -1,0 +1,5 @@
+{
+  "apps/web/src/features/diary/legacy.tsx": 3,
+  "apps/web/src/features/diary/improved.tsx": 4,
+  "apps/web/src/features/diary/deleted.tsx": 1
+}

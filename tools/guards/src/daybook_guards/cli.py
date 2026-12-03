@@ -2,16 +2,21 @@
 
 import sys
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from daybook_guards import (
     dead_refs,
     dependencies,
+    enforced_by,
     file_size,
     layering,
     private_data,
+    react_structure,
     strict_config,
+    style_tokens,
     suppressions,
+    tailwind_ratchet,
     tests_collected,
 )
 from daybook_guards.repo import Problem, Repo
@@ -26,8 +31,13 @@ STATIC: dict[str, Check] = {
     "dead references": dead_refs.check,
     "layering": layering.check,
     "file size": file_size.check,
+    "tailwind ratchet": tailwind_ratchet.check,
+    "react structure": react_structure.check,
+    "style tokens": style_tokens.check,
 }
 TESTS: dict[str, Check] = {"tests collected": tests_collected.check}
+GUARD_NAMES = {*STATIC, *TESTS, "enforced by"}
+STATIC["enforced by"] = partial(enforced_by.check, guards=GUARD_NAMES)
 
 
 def run(repo: Repo, checks: dict[str, Check]) -> int:

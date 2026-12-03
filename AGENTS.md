@@ -11,11 +11,22 @@ disagree, the check wins and this file is wrong.
   adding a variant.
 - When a mistake is caught, add a check or fixture that would have caught it.
 
+How code is written:
+
+- [docs/code-guidelines.md](docs/code-guidelines.md): laws, standards and practices, each with
+  what enforces it.
+- [docs/design-system.md](docs/design-system.md): where every look goes. Feature code composes
+  design-system components; Tailwind stays in the design system.
+- [docs/comment-criteria.md](docs/comment-criteria.md) and
+  [docs/test-criteria.md](docs/test-criteria.md): what to keep, write or delete. Apply them to the
+  whole of every file you edit, not only your lines.
+
 Stop and ask the owner before changing any of these:
 
 - the entry format (`services/api/src/daybook_api/models.py`) or storage
   (`services/api/src/daybook_api/storage`);
-- a suppression cap or pinned setting (`tools/guards/src/daybook_guards`);
+- a suppression cap or pinned setting (`tools/guards/src/daybook_guards`), or raising the Tailwind
+  baseline (`tools/guards/tailwind-baseline.json`);
 - any dependency (`docs/dependencies.md` must list it with a reason).
 
 Never commit real diary content. Test data is synthetic; the local data folder and `.diary` files

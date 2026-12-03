@@ -1,6 +1,20 @@
+import { z } from "zod";
 import type { components } from "./api-types.ts";
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+
+type Entry = components["schemas"]["Entry"];
+type EntryWrite = components["schemas"]["EntryWrite"];
+
+const entrySchema = z.object({
+  schemaVersion: z.literal(1),
+  date: z.iso.date(),
+  heading: z.string(),
+  body: z.string(),
+  updatedAt: z.iso.datetime({ offset: true }),
+}) satisfies z.ZodType<Entry>;
+
+const entryListSchema = z.array(entrySchema);
 
 class ApiError extends Error {
   readonly status: number;
@@ -19,9 +33,6 @@ function expectOk(response: Response): Response {
   return response;
 }
 
-type Entry = components["schemas"]["Entry"];
-type EntryWrite = components["schemas"]["EntryWrite"];
-
 /** What the screens need from storage. The phone's offline engine will implement this too. */
 interface EntryRepository {
   readonly list: () => Promise<Entry[]>;
@@ -33,8 +44,7 @@ function apiRepository(fetchImpl: Fetch = globalThis.fetch.bind(globalThis)): En
   return {
     async list() {
       const response = expectOk(await fetchImpl("/api/entries"));
-      const entries: Entry[] = await response.json();
-      return entries;
+      return entryListSchema.parse(await response.json());
     },
     async save(date, write) {
       const response = expectOk(
@@ -44,8 +54,7 @@ function apiRepository(fetchImpl: Fetch = globalThis.fetch.bind(globalThis)): En
           body: JSON.stringify(write),
         }),
       );
-      const entry: Entry = await response.json();
-      return entry;
+      return entrySchema.parse(await response.json());
     },
     async remove(date) {
       expectOk(await fetchImpl(`/api/entries/${date}`, { method: "DELETE" }));

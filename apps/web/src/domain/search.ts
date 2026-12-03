@@ -1,4 +1,4 @@
-import { entryPreview } from "./text.ts";
+import { entryPreview } from "./entry-text.ts";
 
 interface Searchable {
   readonly date: string;

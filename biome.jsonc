@@ -63,7 +63,7 @@
   "overrides": [
     {
       // The theme file is the one place colours are defined.
-      "includes": ["apps/web/src/index.css"],
+      "includes": ["apps/web/src/design-system/theme.css"],
       "linter": { "rules": { "style": { "noHexColors": "off" } } }
     },
     {

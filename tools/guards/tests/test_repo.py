@@ -62,7 +62,9 @@ def test_test_folders_must_collect_tests(tmp_path: Path) -> None:
         "apps/web/src/domain/dates.test.ts: test file is not collected by vitest",
         "apps/web/src/domain: collects no tests",
         "apps/web/src/data: collects no tests",
-        "apps/web/src/editor: collects no tests",
+        "apps/web/src/routing: collects no tests",
+        "apps/web/src/features/entry: collects no tests",
+        "apps/web/src/features/settings: collects no tests",
     }
 
 

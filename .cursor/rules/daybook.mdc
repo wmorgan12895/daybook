@@ -1,0 +1,14 @@
+---
+description: Daybook working rules; always apply. The docs are the source of truth.
+alwaysApply: true
+---
+
+# Daybook
+
+Follow `AGENTS.md`. How code is written lives in:
+
+- `docs/code-guidelines.md` (laws, standards, practices, and what enforces each)
+- `docs/design-system.md` (where looks go; Tailwind stays in the design system)
+- `docs/comment-criteria.md` and `docs/test-criteria.md`
+
+Do not restate those rules here or in skills; change the docs instead.
