@@ -3,6 +3,13 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# The repo is public: commits carry only this address.
+EMAIL="wmorgan1221@gmail.com"
+if [ "$(git config user.email)" != "$EMAIL" ]; then
+  echo "commit email is $(git config user.email); run: git config user.email $EMAIL" >&2
+  exit 1
+fi
+
 gitleaks git --staged --no-banner --redact
 node_modules/.bin/biome ci --error-on-warnings --linter-enabled=false .
 uv run --locked ruff format --check .

@@ -2,4 +2,11 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+EMAIL="wmorgan1221@gmail.com"
+others=$(git log --format='%ae%n%ce' HEAD | sort -u | grep -vx "$EMAIL" || true)
+if [ -n "$others" ]; then
+  echo "commits carry other emails: $others" >&2
+  exit 1
+fi
+
 just verify
