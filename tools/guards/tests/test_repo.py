@@ -49,7 +49,7 @@ def test_test_folders_must_collect_tests(tmp_path: Path) -> None:
     (tmp_path / "tests" / "test_nothing.py").write_text("VALUE = 1\n")
     (tmp_path / "other" / "tests").mkdir(parents=True)
     (tmp_path / "other" / "tests" / "test_forgotten.py").write_text("")
-    web = tmp_path / "apps" / "web" / "src" / "domain"
+    web = tmp_path / "apps" / "web" / "src" / "lib"
     web.mkdir(parents=True)
     (web / "dates.test.ts").write_text("")
 
@@ -59,12 +59,12 @@ def test_test_folders_must_collect_tests(tmp_path: Path) -> None:
         "pyproject.toml: tests in other/tests are not in pytest testpaths",
         "tests: collects no tests",
         "gone: test folder is missing",
-        "apps/web/src/domain/dates.test.ts: test file is not collected by vitest",
-        "apps/web/src/domain: collects no tests",
+        "apps/web/src/lib/dates.test.ts: test file is not collected by vitest",
+        "apps/web/src/lib: collects no tests",
         "apps/web/src/data: collects no tests",
         "apps/web/src/routing: collects no tests",
-        "apps/web/src/features/entry: collects no tests",
-        "apps/web/src/features/settings: collects no tests",
+        "apps/web/src/screens/day/editor: collects no tests",
+        "apps/web/src/screens/settings: collects no tests",
     }
 
 

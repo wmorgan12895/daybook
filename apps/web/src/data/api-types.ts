@@ -61,8 +61,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Entry */
-        Entry: {
+        /** DiaryEntry */
+        DiaryEntry: {
             /** Body */
             body: string;
             /**
@@ -84,8 +84,8 @@ export interface components {
              */
             updatedAt: string;
         };
-        /** EntryWrite */
-        EntryWrite: {
+        /** DiaryEntryWrite */
+        DiaryEntryWrite: {
             /** Body */
             body: string;
             /** Heading */
@@ -147,7 +147,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Entry"][];
+                    "application/json": components["schemas"]["DiaryEntry"][];
                 };
             };
         };
@@ -169,7 +169,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Entry"];
+                    "application/json": components["schemas"]["DiaryEntry"];
                 };
             };
             /** @description No entry for this day */
@@ -201,7 +201,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EntryWrite"];
+                "application/json": components["schemas"]["DiaryEntryWrite"];
             };
         };
         responses: {
@@ -211,7 +211,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Entry"];
+                    "application/json": components["schemas"]["DiaryEntry"];
                 };
             };
             /** @description Validation Error */

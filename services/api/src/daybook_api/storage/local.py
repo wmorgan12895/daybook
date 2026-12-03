@@ -8,7 +8,7 @@ import secrets
 from pathlib import Path
 from typing import override
 
-from daybook_api.models import Entry
+from daybook_api.models import DiaryEntry
 from daybook_api.storage.base import EntryStore
 from daybook_api.users import UserId, parse_user_id
 
@@ -24,14 +24,14 @@ class LocalFolderStore(EntryStore):
         return self._entries_dir(user) / f"{day.year:04d}" / f"{day.isoformat()}.json"
 
     @override
-    def get(self, user: UserId, day: dt.date) -> Entry | None:
+    def get(self, user: UserId, day: dt.date) -> DiaryEntry | None:
         path = self._path(user, day)
         if not path.is_file():
             return None
-        return Entry.model_validate_json(path.read_bytes())
+        return DiaryEntry.model_validate_json(path.read_bytes())
 
     @override
-    def put(self, user: UserId, entry: Entry) -> None:
+    def put(self, user: UserId, entry: DiaryEntry) -> None:
         path = self._path(user, entry.date)
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
@@ -47,9 +47,9 @@ class LocalFolderStore(EntryStore):
         return True
 
     @override
-    def list_all(self, user: UserId) -> list[Entry]:
+    def list_all(self, user: UserId) -> list[DiaryEntry]:
         entries_dir = self._entries_dir(user)
         if not entries_dir.is_dir():
             return []
         paths = sorted(entries_dir.glob("[0-9][0-9][0-9][0-9]/[0-9]*.json"))
-        return [Entry.model_validate_json(path.read_bytes()) for path in paths]
+        return [DiaryEntry.model_validate_json(path.read_bytes()) for path in paths]

@@ -27,7 +27,7 @@ BIOME_RULE_EXCEPTIONS = {
     "correctness.noUnresolvedImports": "off",
 }
 BIOME_OVERRIDES = [
-    (("apps/web/src/design-system/theme.css",), {"style.noHexColors": "off"}),
+    (("apps/web/src/design-system/foundations/theme.css",), {"style.noHexColors": "off"}),
     (
         ("apps/web/vite.config.ts", "apps/web/playwright.config.ts"),
         {"style.noDefaultExport": "off"},

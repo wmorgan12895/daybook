@@ -1,14 +1,14 @@
-import type { Entry, EntryRepository } from "./client.ts";
+import type { DiaryEntry, DiaryEntryRepository } from "./client.ts";
 
-type Entries = ReadonlyMap<string, Entry>;
+type DiaryEntries = ReadonlyMap<string, DiaryEntry>;
 
 type DayChange =
-  | { readonly kind: "stored"; readonly entry: Entry }
+  | { readonly kind: "stored"; readonly entry: DiaryEntry }
   | { readonly kind: "removed"; readonly date: string };
 
 /** Saves the day, or deletes it when heading and text are both blank. */
 async function saveDay(
-  repository: EntryRepository,
+  repository: DiaryEntryRepository,
   write: { readonly date: string; readonly heading: string; readonly body: string },
   now: Date,
 ): Promise<DayChange> {
@@ -21,7 +21,7 @@ async function saveDay(
   return { kind: "stored", entry };
 }
 
-function applyChange(entries: Entries, change: DayChange): Entries {
+function applyChange(entries: DiaryEntries, change: DayChange): DiaryEntries {
   const next = new Map(entries);
   if (change.kind === "removed") {
     next.delete(change.date);
@@ -31,5 +31,5 @@ function applyChange(entries: Entries, change: DayChange): Entries {
   return next;
 }
 
-export type { Entries };
+export type { DiaryEntries };
 export { applyChange, saveDay };

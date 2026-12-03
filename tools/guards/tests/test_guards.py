@@ -130,17 +130,22 @@ def test_docs_name_only_things_that_exist() -> None:
 
 def test_layering_keeps_files_network_and_config_in_their_modules() -> None:
     api = "services/api/src/daybook_api"
+    web = "apps/web/src"
+    apart = "only its own screen imports a screen file; share it from src/components"
     assert messages(layering.check(fixture("layering"))) == {
         f"{api}/routes.py:1: file access via shutil outside storage",
         f"{api}/routes.py:4: only main and service use storage",
         f"{api}/routes.py:9: file access outside storage",
         f"{api}/routes.py:11: file access outside storage",
         f"{api}/storage/local.py:2: storage must not import daybook_api.routes",
-        "apps/web/src/screens/home.tsx:1: the web app reads no environment settings",
-        "apps/web/src/screens/home.tsx:4: network access belongs in src/data",
-        "apps/web/src/domain/dates.ts:1: domain code imports only domain code",
-        "apps/web/src/design-system/row.tsx:3: the design system imports only itself and packages",
-        "apps/web/src/features/diary/row.tsx:1: vanilla-extract styles belong in a *.css.ts file",
+        f"{web}/screens/diary/load.tsx:1: the web app reads no environment settings",
+        f"{web}/screens/diary/load.tsx:4: network access belongs in src/data",
+        f"{web}/lib/dates.ts:1: lib code imports only lib code",
+        f"{web}/design-system/layout/row.tsx:3: the design system imports only itself and packages",
+        f"{web}/screens/day/day-screen.tsx:1: vanilla-extract styles belong in a *.css.ts file",
+        f"{web}/screens/day/day-screen.tsx:2: react-router belongs in src/routing; use its hooks",
+        f"{web}/screens/day/day-screen.tsx:4: {apart}",
+        f"{web}/components/navigation/menu.tsx:1: {apart}",
     }
 
 
@@ -156,7 +161,7 @@ def test_file_size_limit_is_tighter_for_components(tmp_path: Path) -> None:
 
 
 def test_tailwind_outside_the_design_system_only_goes_down() -> None:
-    features = "apps/web/src/features/diary"
+    features = "apps/web/src/screens/diary"
     baseline = "tools/guards/tailwind-baseline.json"
     advice = tailwind_ratchet.ADVICE
     assert messages(tailwind_ratchet.check(fixture("tailwind_ratchet"))) == {
@@ -174,7 +179,7 @@ def test_tailwind_ratchet_needs_its_baseline(tmp_path: Path) -> None:
 
 
 def test_react_files_hold_one_component_and_no_inline_logic() -> None:
-    bad = "apps/web/src/features/diary/bad.tsx"
+    bad = "apps/web/src/screens/diary/bad.tsx"
     inline = "function inline in a JSX prop; name it above the return"
     assert messages(react_structure.check(fixture("react_structure"))) == {
         f"{bad}: 2 components (First, Second); one per file",
@@ -185,7 +190,7 @@ def test_react_files_hold_one_component_and_no_inline_logic() -> None:
 
 
 def test_feature_styles_use_tokens() -> None:
-    bad = "apps/web/src/features/diary/bad.css.ts:4"
+    bad = "apps/web/src/screens/diary/bad.css.ts:4"
     hint = "use design-system/tokens.ts"
     assert messages(style_tokens.check(fixture("style_tokens"))) == {
         f"{bad}: raw style value #fff; {hint}",

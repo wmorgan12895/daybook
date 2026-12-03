@@ -3,13 +3,20 @@
 One container serves the website and the API from the same origin.
 
 - `apps/web`: React app, in `apps/web/src`:
-  - `domain`: pure date, text and search rules, no React.
+  - `screens`: one folder per screen (diary, day, year, on this day, search, settings), holding
+    everything only that screen uses, with co-located `*.css.ts` styles. Screens never import
+    each other.
+  - `components`: pieces two or more screens share (the diary pane, navigation). They never
+    import screens.
+  - `design-system`: tokens, themes and every generic component, in `foundations`, `layout`,
+    `controls`, `display` and `calendar`. Tailwind lives here.
+  - `contexts`: the diary entries context, loaded once at the top of the tree.
   - `data`: the only code that talks to the API; responses are validated with Zod.
-  - `contexts`: the entries context, loaded once at the top of the tree.
-  - `routing`: paths and the Zod readers for URL parameters.
-  - `design-system`: tokens, themes and every shared component. Tailwind lives here.
-  - `features`: one folder per area (diary, entry, year, on this day, search, settings,
-    navigation), built from design-system components plus co-located `*.css.ts` styles.
+  - `routing`: paths, URL parameter readers, and the hooks screens use to read and change where
+    they are. Only this folder, `app` and the design system's links import react-router, so
+    moving that state out of the URL would change only this folder.
+  - `hooks`: small React hooks with no screen of their own.
+  - `lib`: pure date, text and search rules, no React.
   - `app`: the router and the loading gate.
 - `services/api`: FastAPI. Requests flow `routes -> service -> storage`; only
   `services/api/src/daybook_api/storage` touches files. `services/api/src/daybook_api/settings.py`

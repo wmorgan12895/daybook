@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, apiRepository, type Entry } from "./client.ts";
+import { ApiError, apiRepository, type DiaryEntry } from "./client.ts";
 
-const entry: Entry = {
+const entry: DiaryEntry = {
   schemaVersion: 1,
   date: "2026-11-25",
   heading: "",

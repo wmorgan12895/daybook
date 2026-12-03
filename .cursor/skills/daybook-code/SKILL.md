@@ -15,9 +15,9 @@ with the house style.
 
 ## Workflow
 
-1. Find the layer from [architecture.md](../../../docs/architecture.md): domain rule, data,
-   context, routing, design system or feature.
-2. Put the rule in a plain function first (domain or data), then a thin hook over it if React
+1. Find the layer from [architecture.md](../../../docs/architecture.md): lib rule, data,
+   context, routing, design system, shared component or screen.
+2. Put the rule in a plain function first (`lib` or `data`), then a thin hook over it if React
    needs it.
 3. Build the screen from design-system components; read
    [design-system.md](../../../docs/design-system.md) before writing any styling.

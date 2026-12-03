@@ -19,7 +19,7 @@ the owner's approval.
 | `tailwind-merge`               | npm       | runtime | Shadcn class conflict resolution.                                                                                       |
 | `lucide-react`                 | npm       | runtime | Icons, as used by Shadcn.                                                                                               |
 | `zod`                          | npm       | runtime | Validates data entering the app: API responses, browser storage and URL parameters.                                     |
-| `@vanilla-extract/css`         | npm       | runtime | Typed, build-time styles for feature components, next to the component; emits plain CSS.                                |
+| `@vanilla-extract/css`         | npm       | runtime | Typed, build-time styles for screens and shared components, next to the component; emits plain CSS.                     |
 | `@vanilla-extract/vite-plugin` | npm       | dev     | Compiles `*.css.ts` style files during the Vite build.                                                                  |
 | `typescript`                   | npm       | dev     | `tsc` 7 type checks the repo; the web app pins 5.8 only because openapi-typescript needs the TypeScript 5 compiler API. |
 | `@biomejs/biome`               | npm       | dev     | Formatter and linter for TypeScript, JSON and CSS.                                                                      |

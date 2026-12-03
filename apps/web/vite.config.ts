@@ -15,11 +15,11 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: [
-        "src/domain/**",
+        "src/lib/**",
         "src/data/**/*.ts",
         "src/routing/params.ts",
-        "src/features/entry/debounce.ts",
-        "src/features/settings/theme.ts",
+        "src/screens/day/editor/debounce.ts",
+        "src/screens/settings/theme.ts",
       ],
       exclude: ["src/data/api-types.ts"],
       thresholds: { lines: 75, branches: 75, functions: 75, statements: 75 },

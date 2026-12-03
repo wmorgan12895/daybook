@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/app.tsx";
-import "./design-system/theme.css";
-import { applyTheme, loadTheme } from "./features/settings/theme.ts";
+import "./design-system/foundations/theme.css";
+import { applyTheme, loadTheme } from "./screens/settings/theme.ts";
 
 applyTheme(loadTheme(globalThis.localStorage), document.documentElement);
 

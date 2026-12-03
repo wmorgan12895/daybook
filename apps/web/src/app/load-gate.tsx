@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { useEntries } from "../contexts/entries-context.ts";
-import { EmptyState } from "../design-system/empty-state.tsx";
+import { useDiaryEntries } from "../contexts/diary-entries-context.ts";
+import { EmptyState } from "../design-system/display/empty-state.tsx";
 
 export function LoadGate({ children }: { readonly children: ReactNode }) {
-  const { status } = useEntries();
+  const { status } = useDiaryEntries();
   if (status === "loading") {
     return <EmptyState space="page">Loading your diary…</EmptyState>;
   }

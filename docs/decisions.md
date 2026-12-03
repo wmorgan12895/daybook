@@ -48,10 +48,19 @@ Choices that code cannot show, with the reason. Change one only with the owner.
 ## Code style
 
 - Tailwind is for the component library, not for every element: it lives in the design system,
-  and feature code composes those components. A per-file ratchet, rather than a hard folder ban,
-  holds feature code at its baseline (zero today), so a rare exception can be approved.
-- A look only one feature has is written with vanilla-extract in a `*.css.ts` beside the
+  and screens compose those components. A per-file ratchet, rather than a hard folder ban,
+  holds everything else at its baseline (zero today), so a rare exception can be approved.
+- A look only one screen has is written with vanilla-extract in a `*.css.ts` beside the
   component: typed, compiled to plain CSS, tokens only. Chosen over CSS Modules (untyped under
   the strict TypeScript settings) and styled-components (a runtime cost).
 - Zod checks everything entering the app: API responses, browser storage and URL parameters. The
   API schema is checked against the generated OpenAPI types, so the two cannot drift apart.
+- Code is organised by screen, because that is how the app is navigated: a file lives with the
+  one screen that uses it, and moves to `components` once a second screen needs it.
+- The record is called a diary entry everywhere in code (`DiaryEntry`, `useDiaryEntries`). The
+  `/api/entries` paths and the `entries` folder on disk keep their names, so stored data and
+  the HTTP contract are unchanged.
+- Where a screen is looking (the open day, the shown month or year, the search) stays in the
+  URL, so Android's back button, a refresh and links all restore it without a hand-built back
+  stack. Screens reach it only through `routing` hooks, so moving it into context state later
+  would change one folder.

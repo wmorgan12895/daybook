@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from daybook_api.auth import current_user
-from daybook_api.models import Entry, EntryWrite, Health
+from daybook_api.models import DiaryEntry, DiaryEntryWrite, Health
 from daybook_api.service import EntryService
 from daybook_api.users import UserId
 
@@ -26,12 +26,12 @@ def health() -> Health:
 
 
 @router.get("/entries")
-def list_entries(service: Service, user: User) -> list[Entry]:
+def list_entries(service: Service, user: User) -> list[DiaryEntry]:
     return service.list_entries(user)
 
 
 @router.get("/entries/{day}", responses={404: {"description": "No entry for this day"}})
-def get_entry(day: dt.date, service: Service, user: User) -> Entry:
+def get_entry(day: dt.date, service: Service, user: User) -> DiaryEntry:
     entry = service.get_entry(user, day)
     if entry is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No entry for this day")
@@ -39,7 +39,7 @@ def get_entry(day: dt.date, service: Service, user: User) -> Entry:
 
 
 @router.put("/entries/{day}")
-def put_entry(day: dt.date, write: EntryWrite, service: Service, user: User) -> Entry:
+def put_entry(day: dt.date, write: DiaryEntryWrite, service: Service, user: User) -> DiaryEntry:
     return service.save_entry(user, day, write)
 
 

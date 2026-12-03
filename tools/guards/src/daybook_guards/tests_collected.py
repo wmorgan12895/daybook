@@ -12,11 +12,11 @@ from daybook_guards.repo import Problem, Repo, as_items, as_strings, as_table, d
 PYPROJECT = "pyproject.toml"
 WEB = "apps/web"
 WEB_TEST_FOLDERS = (
-    "src/domain",
+    "src/lib",
     "src/data",
     "src/routing",
-    "src/features/entry",
-    "src/features/settings",
+    "src/screens/day/editor",
+    "src/screens/settings",
 )
 COLLECTED = re.compile(r"^(\d+) tests? collected", re.MULTILINE)
 

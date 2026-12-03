@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { Entry, EntryRepository } from "./client.ts";
-import { applyChange, type Entries, saveDay } from "./save-day.ts";
+import type { DiaryEntry, DiaryEntryRepository } from "./client.ts";
+import { applyChange, type DiaryEntries, saveDay } from "./save-day.ts";
 
 const NOW = new Date("2026-11-25T12:00:00Z");
 
-function memoryRepository(initial: Entries): EntryRepository & { readonly stored: Entries } {
+function memoryRepository(
+  initial: DiaryEntries,
+): DiaryEntryRepository & { readonly stored: DiaryEntries } {
   const stored = new Map(initial);
   return {
     stored,
     list: () => Promise.resolve([...stored.values()]),
     save(date, write) {
-      const entry: Entry = { schemaVersion: 1, date, ...write };
+      const entry: DiaryEntry = { schemaVersion: 1, date, ...write };
       stored.set(date, entry);
       return Promise.resolve(entry);
     },
@@ -21,7 +23,7 @@ function memoryRepository(initial: Entries): EntryRepository & { readonly stored
   };
 }
 
-const existing: Entry = {
+const existing: DiaryEntry = {
   schemaVersion: 1,
   date: "2026-11-24",
   heading: "Rain",

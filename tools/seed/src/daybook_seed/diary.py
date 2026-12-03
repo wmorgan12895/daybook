@@ -4,7 +4,7 @@ import datetime as dt
 import hashlib
 from collections.abc import Iterator, Sequence
 
-from daybook_api.models import Entry
+from daybook_api.models import DiaryEntry
 from daybook_seed import phrases
 
 SKIP_PERCENT = 8
@@ -28,7 +28,7 @@ LEAP_DAY = (2, 29)
 FOURTH_WEEK = range(22, 29)
 
 
-def diary(start: dt.date, end: dt.date) -> Iterator[Entry]:
+def diary(start: dt.date, end: dt.date) -> Iterator[DiaryEntry]:
     day = start
     while day <= end:
         if is_kept(day):
@@ -42,7 +42,7 @@ def is_kept(day: dt.date) -> bool:
     return not _in_break(day) and _roll(day, "kept", 100) >= SKIP_PERCENT
 
 
-def entry_for(day: dt.date) -> Entry:
+def entry_for(day: dt.date) -> DiaryEntry:
     special = _special(day)
     heading = special[0] if special else _heading(day)
     paragraphs = [_fill(day, special[1])] if special else []
@@ -52,7 +52,7 @@ def entry_for(day: dt.date) -> Entry:
         dt.time(7 + _roll(day, "hour", 15), _roll(day, "minute", 60)),
         tzinfo=dt.UTC,
     )
-    return Entry(date=day, heading=heading, body="\n\n".join(paragraphs), updated_at=written)
+    return DiaryEntry(date=day, heading=heading, body="\n\n".join(paragraphs), updated_at=written)
 
 
 def _paragraphs(day: dt.date) -> list[str]:

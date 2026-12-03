@@ -19,7 +19,7 @@ class ApiModel(BaseModel):
     )
 
 
-class Entry(ApiModel):
+class DiaryEntry(ApiModel):
     schema_version: Literal[1] = SCHEMA_VERSION
     date: dt.date
     heading: str
@@ -27,7 +27,7 @@ class Entry(ApiModel):
     updated_at: AwareDatetime
 
 
-class EntryWrite(ApiModel):
+class DiaryEntryWrite(ApiModel):
     heading: str
     body: str
     updated_at: AwareDatetime

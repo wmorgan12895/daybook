@@ -1,6 +1,7 @@
 """Enforces which modules may touch files, the network, configuration and each other."""
 
 import ast
+import posixpath
 import re
 
 from daybook_guards.repo import Problem, Repo
@@ -30,8 +31,12 @@ FILE_METHODS = {
 
 WEB = "apps/web/src/"
 WEB_DATA = f"{WEB}data/"
-WEB_DOMAIN = f"{WEB}domain/"
+WEB_LIB = f"{WEB}lib/"
 WEB_DESIGN_SYSTEM = f"{WEB}design-system/"
+WEB_SCREENS = f"{WEB}screens/"
+ROUTER = "react-router"
+ROUTER_IMPORTERS = (f"{WEB}app/", f"{WEB}routing/", WEB_DESIGN_SYSTEM)
+SCREEN_IMPORTERS = (f"{WEB}app/", f"{WEB}main.tsx")
 VANILLA_EXTRACT = "@vanilla-extract/css"
 FETCH = re.compile(r"\bfetch\b|\bXMLHttpRequest\b|\bWebSocket\b")
 ENV = re.compile(r"import\.meta\.env|process\.env")
@@ -102,14 +107,32 @@ def _web_module(name: str, lines: list[str]) -> list[Problem]:
 
 
 def _web_import_problem(name: str, target: str) -> str | None:
-    if name.startswith(WEB_DOMAIN) and not _is_domain_import(target):
-        return "domain code imports only domain code"
-    if name.startswith(WEB_DESIGN_SYSTEM) and target.startswith("../"):
+    resolved = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
+    local = resolved if target.startswith(".") else None
+    if name.startswith(WEB_LIB) and not _is_lib_import(local, target):
+        return "lib code imports only lib code"
+    if name.startswith(WEB_DESIGN_SYSTEM) and local and not local.startswith(WEB_DESIGN_SYSTEM):
         return "the design system imports only itself and packages"
+    if _crosses_screens(name, local):
+        return "only its own screen imports a screen file; share it from src/components"
+    if target == ROUTER and not name.startswith(ROUTER_IMPORTERS):
+        return "react-router belongs in src/routing; use its hooks"
     if target == VANILLA_EXTRACT and not name.endswith(".css.ts"):
         return "vanilla-extract styles belong in a *.css.ts file"
     return None
 
 
-def _is_domain_import(target: str) -> bool:
-    return target.startswith("./") or target in {"fast-check", "vitest"}
+def _crosses_screens(name: str, local: str | None) -> bool:
+    if local is None or not local.startswith(WEB_SCREENS) or name.startswith(SCREEN_IMPORTERS):
+        return False
+    return _screen(local) != _screen(name)
+
+
+def _is_lib_import(local: str | None, target: str) -> bool:
+    return target in {"fast-check", "vitest"} or (local is not None and local.startswith(WEB_LIB))
+
+
+def _screen(name: str) -> str | None:
+    if not name.startswith(WEB_SCREENS):
+        return None
+    return name.removeprefix(WEB_SCREENS).split("/", maxsplit=1)[0]

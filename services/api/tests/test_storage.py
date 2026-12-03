@@ -5,15 +5,15 @@ from pathlib import Path
 from hypothesis import given
 from hypothesis import strategies as st
 
-from daybook_api.models import Entry
+from daybook_api.models import DiaryEntry
 from daybook_api.storage import EntryStore, LocalFolderStore
 from daybook_api.users import LOCAL_USER, UserId
 
 NOON = dt.datetime(2026, 11, 25, 12, tzinfo=dt.UTC)
 
 
-def make_entry(day: dt.date, body: str = "Biked in.") -> Entry:
-    return Entry(date=day, heading="", body=body, updated_at=NOON)
+def make_entry(day: dt.date, body: str = "Biked in.") -> DiaryEntry:
+    return DiaryEntry(date=day, heading="", body=body, updated_at=NOON)
 
 
 def test_missing_entry_is_none(store: EntryStore) -> None:
@@ -68,7 +68,7 @@ def test_local_layout_matches_bucket_layout(tmp_path: Path) -> None:
     body=st.text(),
 )
 def test_any_entry_round_trips_through_local_files(day: dt.date, heading: str, body: str) -> None:
-    entry = Entry(date=day, heading=heading, body=body, updated_at=NOON)
+    entry = DiaryEntry(date=day, heading=heading, body=body, updated_at=NOON)
     with tempfile.TemporaryDirectory() as directory:
         store = LocalFolderStore(Path(directory))
         store.put(LOCAL_USER, entry)

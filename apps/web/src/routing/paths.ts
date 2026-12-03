@@ -1,4 +1,4 @@
-import { formatYearMonth, type IsoDate, type YearMonth } from "../domain/dates.ts";
+import { formatYearMonth, type IsoDate, type YearMonth } from "../lib/dates.ts";
 
 const paths = {
   diary: "/",

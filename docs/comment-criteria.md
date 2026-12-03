@@ -21,7 +21,7 @@ Worth keeping:
 Delete:
 
 - Comments that restate the next line or the name.
-- Prop or parameter JSDoc on feature code; rename the prop instead.
+- Prop or parameter JSDoc on screen and component code; rename the prop instead.
 - Narration inside a function; it means the function needs splitting.
 - Comments inside JSX (the `react structure` guard rejects them).
 - Commented-out code.

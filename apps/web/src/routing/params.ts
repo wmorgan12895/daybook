@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type IsoDate, parseIsoDate, parseYearMonth, type YearMonth } from "../domain/dates.ts";
+import { type IsoDate, parseIsoDate, parseYearMonth, type YearMonth } from "../lib/dates.ts";
 
 const isoDateParam = z.string().transform(parseIsoDate).pipe(z.string());
 
