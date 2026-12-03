@@ -3,7 +3,9 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 EMAIL="wmorgan1221@gmail.com"
-others=$(git log --format='%ae%n%ce' HEAD | sort -u | grep -vx "$EMAIL" || true)
+# GitHub's own addresses appear on merges and Dependabot commits made on github.com.
+others=$(git log --format='%ae%n%ce' HEAD | sort -u \
+  | grep -vx -e "$EMAIL" -e 'noreply@github.com' -e '[^@]*@users\.noreply\.github\.com' || true)
 if [ -n "$others" ]; then
   echo "commits carry other emails: $others" >&2
   exit 1
