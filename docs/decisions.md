@@ -68,3 +68,6 @@ Choices that code cannot show, with the reason. Change one only with the owner.
   named tool instead (listed in the code guidelines), and a guard holds the count at zero. The
   diary is a store read with `useSyncExternalStore`, which is also the shape the phase 6 offline
   store needs. The drawer is a native `<dialog>`, which handles Escape and traps focus itself.
+- End-to-end tests run in Playwright's pinned Docker image on linux/amd64, locally and in CI, so
+  there is one set of screenshot baselines and fonts match everywhere. On Apple silicon that
+  step is emulated and takes under a minute rather than seconds; flaky screenshots would cost more.

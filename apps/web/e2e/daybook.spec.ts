@@ -1,17 +1,17 @@
 import { expect, test as it, type Page } from "@playwright/test";
 
-const LOCAL_ORIGIN = "http://127.0.0.1:18080";
 const FIXED_NOW = new Date("2026-11-28T09:00:00-05:00");
 const THANKSGIVING_RESULT = /Thu, Nov 26, 26/u;
 const LATE_NOVEMBER_RESULT = /Nov 2\d/u;
 const blocked: string[] = [];
 
-it.beforeEach(async ({ page }) => {
+it.beforeEach(async ({ page, baseURL }) => {
+  const { origin } = new URL(baseURL ?? "about:blank");
   blocked.length = 0;
   await page.clock.setFixedTime(FIXED_NOW);
   await page.route("**/*", async (route) => {
     const url = route.request().url();
-    if (url.startsWith(LOCAL_ORIGIN)) {
+    if (url.startsWith(origin)) {
       await route.continue();
     } else {
       blocked.push(url);

@@ -28,6 +28,13 @@ SNAPSHOT = ROOT / "services" / "api" / "openapi.json"
 API_TYPES = WEB / "src" / "data" / "api-types.ts"
 IMAGE = "daybook:verify"
 CONTAINER = "daybook-verify"
+NETWORK = "daybook-verify"
+# The browser runs in Playwright's own image, matching @playwright/test, on CI's architecture, so
+# screenshots are identical on every machine (emulated, and slower, on Apple silicon).
+PLAYWRIGHT_IMAGE = (
+    "mcr.microsoft.com/playwright:v1.65.2-noble"
+    "@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5"
+)
 HOST = "127.0.0.1"
 PORT = 18080
 BOOT_SECONDS = 30
@@ -86,10 +93,12 @@ def biome_has_no_infos() -> tuple[bool, str]:
 
 def boot_container() -> tuple[bool, str]:
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True, check=False)
+    subprocess.run(["docker", "network", "create", NETWORK], capture_output=True, check=False)
     data = Path(tempfile.mkdtemp(prefix="daybook-verify-"))
     shutil.copytree(FIXTURES, data, dirs_exist_ok=True)
     ok, output = command(
-        *("docker", "run", "--detach", "--name", CONTAINER, "--user", str(os.getuid())),
+        *("docker", "run", "--detach", "--name", CONTAINER, "--network", NETWORK),
+        *("--user", str(os.getuid())),
         *("--env", "DAYBOOK_ENV=local", "--env", "DAYBOOK_BLOCK_NETWORK=1"),
         *("--volume", f"{data}:/data", "--publish", f"{HOST}:{PORT}:8080", IMAGE),
     )()
@@ -130,12 +139,22 @@ def stop_container() -> None:
     )
     (EVIDENCE / "container.log").write_text(logs.stdout + logs.stderr)
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True, check=False)
+    subprocess.run(["docker", "network", "rm", NETWORK], capture_output=True, check=False)
+
+
+def playwright(*, update_screenshots: bool) -> Action:
+    """Mounted at the same path, so the repo's node_modules links resolve inside the image."""
+    return command(
+        *("docker", "run", "--rm", "--platform", "linux/amd64"),
+        *("--network", NETWORK, "--ipc", "host"),
+        *("--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp"),
+        *("--volume", f"{ROOT}:{ROOT}", "--workdir", str(WEB), PLAYWRIGHT_IMAGE),
+        *("node_modules/.bin/playwright", "test"),
+        *(["--update-snapshots"] if update_screenshots else []),
+    )
 
 
 def groups(*, update_screenshots: bool) -> dict[str, list[tuple[str, Action]]]:
-    playwright = [WEB_BIN / "playwright", "test"]
-    if update_screenshots:
-        playwright.append("--update-snapshots")
     return {
         "static": [
             ("biome", command(BIN / "biome", "ci", "--error-on-warnings", "--colors=off", ".")),
@@ -158,7 +177,7 @@ def groups(*, update_screenshots: bool) -> dict[str, list[tuple[str, Action]]]:
             ("image", command("docker", "build", "--tag", IMAGE, ".")),
             ("boot offline", boot_container),
             ("route drift", routes_match_snapshot),
-            ("playwright", command(*playwright, cwd=WEB)),
+            ("playwright", playwright(update_screenshots=update_screenshots)),
         ],
     }
 

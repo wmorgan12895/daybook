@@ -1,5 +1,5 @@
-# Dormant until phase 3. Updates wait a week after release, so a bad release is usually pulled
-# before it reaches the repo; every update still has to pass verify like any other change.
+# Updates wait a week after release, so a bad release is usually pulled before it reaches the
+# repo; every update still has to pass verify like any other change.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -17,6 +17,10 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # The web app stays on TypeScript 5 because openapi-typescript needs its compiler API.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: uv
     directory: /
     schedule:
@@ -26,9 +30,18 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      # Moves with uv itself, which is pinned in the Dockerfile and the workflow.
+      - dependency-name: uv-build
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Node and Python majors are chosen on purpose (LTS only), alongside .node-version.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

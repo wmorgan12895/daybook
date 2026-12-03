@@ -3,11 +3,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 web := "apps/web"
 bin := "node_modules/.bin"
 
-# Install locked dependencies, the Playwright browser and the git hooks.
+# Install locked dependencies and the git hooks. The browser comes with Playwright's image.
 setup:
     pnpm install --frozen-lockfile
     uv sync --locked
-    {{web}}/{{bin}}/playwright install chromium
     git config core.hooksPath .githooks
 
 # Every check, the tests, then the production container driven by Playwright.

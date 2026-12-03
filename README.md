@@ -21,7 +21,7 @@ diary.
 Needs Node 24+, pnpm, uv, just, Docker and gitleaks.
 
 ```sh
-just setup     # dependencies, browser for end-to-end tests, git hooks
+just setup     # dependencies and git hooks
 just dev       # API on :8080 and the web dev server on :5173, both on the synthetic diary
 just verify    # every check, then the real container driven by Playwright
 ```

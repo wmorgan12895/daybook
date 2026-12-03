@@ -1,10 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
-/** Drives the production container that `just verify` starts on fixture entries. */
+/** Runs inside the Playwright image that `just verify` starts, against the container it boots. */
 export default defineConfig({
   testDir: "e2e",
   outputDir: "../../.verify/playwright",
-  snapshotPathTemplate: "{testDir}/screenshots/{arg}-{platform}{ext}",
+  snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
   fullyParallel: false,
   workers: 1,
   forbidOnly: true,
@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: "../../.verify/playwright.json" }]],
   expect: { toHaveScreenshot: { animations: "disabled", caret: "hide" } },
   use: {
-    baseURL: "http://127.0.0.1:18080",
+    baseURL: "http://daybook-verify:8080",
     browserName: "chromium",
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,

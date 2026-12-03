@@ -5,8 +5,7 @@ disagree, the check wins and this file is wrong.
 
 - `just verify` must pass before every push (the pre-push hook runs it). It writes evidence to
   the `.verify` folder; quote its report and attach its screenshots when you report work.
-  Run it outside any agent sandbox: it needs Docker, the user's Playwright browser cache and a
-  writable temporary folder for gitleaks.
+  Run it outside any agent sandbox: it needs Docker and a writable temporary folder for gitleaks.
 - `just check` runs the static checks only; `just fmt` fixes formatting.
 - `just contracts` after changing `services/api/src/daybook_api/models.py` or the routes.
 - Copy the patterns already in the code. If a pattern is wrong, fix it everywhere rather than
