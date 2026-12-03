@@ -28,7 +28,7 @@ jobs:
         with:
           version: "0.9.21"
       - uses: extractions/setup-just@v3
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: just setup
