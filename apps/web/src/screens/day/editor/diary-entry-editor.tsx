@@ -4,7 +4,8 @@ import { Text } from "../../../design-system/display/text.tsx";
 import { styles } from "./diary-entry-editor.css.ts";
 import { EditorBody } from "./editor-body.tsx";
 import { EditorToolbar } from "./editor-toolbar.tsx";
-import { type SaveStatus, useDiaryEntryEditor } from "./use-diary-entry-editor.ts";
+import type { SaveStatus } from "./use-autosave.ts";
+import { useDiaryEntryEditor } from "./use-diary-entry-editor.ts";
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   idle: "",

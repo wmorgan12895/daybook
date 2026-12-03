@@ -2,11 +2,9 @@ import { type Editor, useEditor } from "@tiptap/react";
 import { useCallback, useRef, useState } from "react";
 import { editorExtensions } from "./extensions.ts";
 import { styles } from "./prose.css.ts";
-import { useAutosave } from "./use-autosave.ts";
+import { type SaveStatus, useAutosave } from "./use-autosave.ts";
 
 const SAVE_DELAY_MS = 600;
-
-type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 interface DiaryEntryEditorState {
   readonly editor: Editor;
@@ -25,17 +23,10 @@ export function useDiaryEntryEditor({
   readonly onSave: (heading: string, body: string) => Promise<void>;
 }): DiaryEntryEditorState {
   const [heading, setHeading] = useState(initialHeading);
-  const [status, setStatus] = useState<SaveStatus>("idle");
   const headingRef = useRef(initialHeading);
 
-  const save = () => {
-    setStatus("saving");
-    onSave(headingRef.current, editor.getMarkdown()).then(
-      () => setStatus("saved"),
-      () => setStatus("error"),
-    );
-  };
-  const { schedule, flushPending } = useAutosave(save, SAVE_DELAY_MS);
+  const save = () => onSave(headingRef.current, editor.getMarkdown());
+  const { schedule, flushPending, status } = useAutosave(save, SAVE_DELAY_MS);
 
   const editor = useEditor({
     extensions: editorExtensions,
@@ -57,5 +48,3 @@ export function useDiaryEntryEditor({
 
   return { editor, heading, changeHeading, status };
 }
-
-export type { SaveStatus };
