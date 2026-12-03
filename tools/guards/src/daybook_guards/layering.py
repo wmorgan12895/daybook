@@ -40,6 +40,10 @@ SCREEN_IMPORTERS = (f"{WEB}app/", f"{WEB}main.tsx")
 VANILLA_EXTRACT = "@vanilla-extract/css"
 FETCH = re.compile(r"\bfetch\b|\bXMLHttpRequest\b|\bWebSocket\b")
 ENV = re.compile(r"import\.meta\.env|process\.env")
+ROUTE_LITERAL = re.compile(r"""["'`]/[a-z]""")
+ROUTE_WRITERS = (f"{WEB}routing/", f"{WEB}app/", WEB_DATA)
+UNTRUSTED_READ = re.compile(r"\bJSON\.parse\(|\.getItem\(|\.json\(\)")
+ZOD_IMPORT = re.compile(r"""from\s+["']zod["']""")
 WEB_IMPORT = re.compile(r"""^\s*(?:(?:import|export)\b[^"']*|\}\s*from\s*)["']([^"']+)["']""")
 
 
@@ -100,10 +104,23 @@ def _web_module(name: str, lines: list[str]) -> list[Problem]:
             problems.append(Problem(name, "network access belongs in src/data", number))
         if ENV.search(line):
             problems.append(Problem(name, "the web app reads no environment settings", number))
+        if ROUTE_LITERAL.search(line) and not name.startswith(ROUTE_WRITERS):
+            problems.append(Problem(name, "paths come from src/routing/paths.ts", number))
         target = WEB_IMPORT.match(line)
         if target and (message := _web_import_problem(name, target.group(1))):
             problems.append(Problem(name, message, number))
+    problems.extend(_unchecked_reads(name, lines))
     return problems
+
+
+def _unchecked_reads(name: str, lines: list[str]) -> list[Problem]:
+    if name.endswith(".test.ts") or any(ZOD_IMPORT.search(line) for line in lines):
+        return []
+    return [
+        Problem(name, "untrusted data is read here without a Zod schema", number)
+        for number, line in enumerate(lines, start=1)
+        if UNTRUSTED_READ.search(line)
+    ]
 
 
 def _web_import_problem(name: str, target: str) -> str | None:

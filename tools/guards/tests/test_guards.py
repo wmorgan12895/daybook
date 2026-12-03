@@ -140,6 +140,9 @@ def test_layering_keeps_files_network_and_config_in_their_modules() -> None:
         f"{api}/storage/local.py:2: storage must not import daybook_api.routes",
         f"{web}/screens/diary/load.tsx:1: the web app reads no environment settings",
         f"{web}/screens/diary/load.tsx:4: network access belongs in src/data",
+        f"{web}/screens/diary/load.tsx:4: paths come from src/routing/paths.ts",
+        f"{web}/screens/diary/stored.tsx:2: untrusted data is read here without a Zod schema",
+        f"{web}/screens/diary/stored.tsx:5: paths come from src/routing/paths.ts",
         f"{web}/lib/dates.ts:1: lib code imports only lib code",
         f"{web}/design-system/layout/row.tsx:3: the design system imports only itself and packages",
         f"{web}/screens/day/day-screen.tsx:1: vanilla-extract styles belong in a *.css.ts file",
@@ -196,11 +199,13 @@ def test_react_files_hold_one_component_no_inline_logic_and_no_effects() -> None
 def test_feature_styles_use_tokens() -> None:
     bad = "apps/web/src/screens/diary/bad.css.ts:4"
     hint = "use design-system/foundations/tokens.ts"
+    css = "apps/web/src/screens/diary/extra.css"
     assert messages(style_tokens.check(fixture("style_tokens"))) == {
         f"{bad}: raw style value #fff; {hint}",
         f"{bad}: raw style value 4px; {hint}",
         f"{bad}: raw style value 1.5rem; {hint}",
         f"{bad}: raw style value rgb(; {hint}",
+        f"{css}: plain CSS belongs in design-system/foundations; use a *.css.ts file",
     }
 
 

@@ -4,6 +4,7 @@
 **/__pycache__
 **/*.diary
 .git
+dev-data
 .verify
 data
 coverage

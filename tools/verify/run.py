@@ -142,7 +142,7 @@ def groups(*, update_screenshots: bool) -> dict[str, list[tuple[str, Action]]]:
             ("biome infos", biome_has_no_infos),
             ("ruff format", command(PY, "-m", "ruff", "format", "--check", ".")),
             ("ruff lint", command(PY, "-m", "ruff", "check", ".")),
-            ("pyright", command(BIN / "pyright")),
+            ("pyright", command(BIN / "pyright", "--warnings")),
             ("tsc", command(BIN / "tsc", "-p", "apps/web")),
             ("knip", command(BIN / "knip")),
             ("guards", command(PY, "-m", "daybook_guards.cli")),

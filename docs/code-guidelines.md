@@ -12,22 +12,22 @@ fails if a row names a check that does not exist, so this table cannot drift fro
 
 Rules that are not broken. If one has to bend, say so in the change and add the reason here.
 
-| Rule                                                                                            | Why                                                                                    | Enforced by                                    |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| One component per file.                                                                         | Files stay small and each one has an obvious name to find it by.                       | guard: react structure                         |
-| A file lives in the folder of the one screen that uses it; shared pieces go in `components`.    | You find code by the screen it is on, and deleting a screen deletes all of it.         | guard: layering                                |
-| Screens read and change where they are through `routing` hooks, not react-router.               | The URL stays one choice in one folder; moving that state elsewhere touches only it.   | guard: layering                                |
-| No `as` casts, `any`, or type-check suppressions.                                               | Each one switches TypeScript off from that point on.                                   | guard: suppressions, biome: noExplicitAny, tsc |
-| The design system takes props only and imports nothing outside itself.                          | The bottom of every tree is reusable and behaves the same wherever it is placed.       | guard: layering                                |
-| Hooks wrap plain functions; the rule itself lives in a function that can run without React.     | Business rules stay testable and reusable outside hooks.                               | review                                         |
-| Screen and component code composes the design system; Tailwind stays in the design system.      | Utility classes on every element make each screen a one-off. Looks belong in variants. | guard: tailwind ratchet                        |
-| A look only one screen or component has goes in a co-located `*.css.ts`, written with tokens.   | Typed, reviewable styles with no raw values and no inline styling.                     | guard: style tokens, guard: layering           |
-| No functions inline in JSX props, except a one-line state setter such as `() => setOpen(true)`. | Named handlers keep the render readable and the logic findable.                        | guard: react structure                         |
-| No comments inside JSX.                                                                         | The render should read on its own; names carry the meaning.                            | guard: react structure                         |
-| No `useEffect` or `useLayoutEffect`; use the tool for the job, listed under the tables.         | Effects do every job ambiguously; one named tool per job keeps a single way to do it.  | guard: react structure                         |
-| Data entering the app passes a Zod schema: API responses, browser storage and URL parameters.   | Those values are not ours until checked; everything past the boundary can trust types. | review                                         |
-| No console logging.                                                                             | Show the user what went wrong instead.                                                 | biome: noConsole                               |
-| No commented-out code.                                                                          | It is forgotten; version control keeps the history.                                    | review                                         |
+| Rule                                                                                                                           | Why                                                                                    | Enforced by                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| One component per file.                                                                                                        | Files stay small and each one has an obvious name to find it by.                       | guard: react structure                         |
+| A file lives in the folder of the one screen that uses it; shared pieces go in `components`.                                   | You find code by the screen it is on, and deleting a screen deletes all of it.         | guard: layering                                |
+| Screens read and change where they are through `routing` hooks, not react-router.                                              | The URL stays one choice in one folder; moving that state elsewhere touches only it.   | guard: layering                                |
+| No `as` casts, `any`, or type-check suppressions.                                                                              | Each one switches TypeScript off from that point on.                                   | guard: suppressions, biome: noExplicitAny, tsc |
+| The design system takes props only and imports nothing outside itself.                                                         | The bottom of every tree is reusable and behaves the same wherever it is placed.       | guard: layering                                |
+| Hooks wrap plain functions; the rule itself lives in a function that can run without React.                                    | Business rules stay testable and reusable outside hooks.                               | review                                         |
+| Screen and component code composes the design system; Tailwind stays in the design system.                                     | Utility classes on every element make each screen a one-off. Looks belong in variants. | guard: tailwind ratchet                        |
+| A look only one screen or component has goes in a co-located `*.css.ts`, written with tokens; plain CSS only in `foundations`. | Typed, reviewable styles with no raw values and no inline styling.                     | guard: style tokens, guard: layering           |
+| No functions inline in JSX props, except a one-line state setter such as `() => setOpen(true)`.                                | Named handlers keep the render readable and the logic findable.                        | guard: react structure                         |
+| No comments inside JSX.                                                                                                        | The render should read on its own; names carry the meaning.                            | guard: react structure                         |
+| No `useEffect` or `useLayoutEffect`; use the tool for the job, listed under the tables.                                        | Effects do every job ambiguously; one named tool per job keeps a single way to do it.  | guard: react structure                         |
+| Data entering the app passes a Zod schema: API responses, browser storage and URL parameters.                                  | Those values are not ours until checked; everything past the boundary can trust types. | guard: layering, review                        |
+| No console logging.                                                                                                            | Show the user what went wrong instead.                                                 | biome: noConsole                               |
+| No commented-out code.                                                                                                         | It is forgotten; version control keeps the history.                                    | review                                         |
 
 ## Standards
 
@@ -54,7 +54,7 @@ Stylistic choices, kept for consistency.
 | Named imports, including from React: `import { useState } from "react"`.                                       | One import style, and tree shaking works. | biome: noNamespaceImport |
 | File names are kebab-case; a component's file is named after it.                                               | Easy to find from the component name.     | review                   |
 | Names say what a thing is in the diary's words: no `utils`, `helpers` or `misc`.                               | Vague names collect unrelated code.       | review                   |
-| Paths are built with `apps/web/src/routing/paths.ts`, never written by hand.                                   | One place to change a route.              | review                   |
+| Paths are built with `apps/web/src/routing/paths.ts`, never written by hand.                                   | One place to change a route.              | guard: layering          |
 | Comments follow [comment-criteria.md](comment-criteria.md); tests follow [test-criteria.md](test-criteria.md). | Comments rot and partial tests mislead.   | review                   |
 
 ## Instead of an effect

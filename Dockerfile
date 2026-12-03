@@ -1,6 +1,7 @@
 # The single container: built website plus the API, used locally and (from phase 3) on Cloud Run.
+# Base images are pinned by digest so a rebuild cannot change silently; Dependabot bumps them.
 
-FROM node:24-slim AS web
+FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS web
 RUN npm install --global pnpm@12.25.1
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
@@ -9,8 +10,8 @@ RUN pnpm install --frozen-lockfile --filter ./apps/web
 COPY apps/web apps/web
 RUN pnpm --dir apps/web exec vite build
 
-FROM python:3.13-slim AS runtime
-COPY --from=ghcr.io/astral-sh/uv:0.9.21 /uv /usr/local/bin/uv
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS runtime
+COPY --from=ghcr.io/astral-sh/uv:0.9.21@sha256:15f68a476b768083505fe1dbfcc998344d0135f0ca1b8465c4760b323904f05a /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
