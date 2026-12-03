@@ -35,7 +35,7 @@ export function useDiaryEntryEditor({
       () => setStatus("error"),
     );
   };
-  const schedule = useAutosave(save, SAVE_DELAY_MS);
+  const { schedule, flushPending } = useAutosave(save, SAVE_DELAY_MS);
 
   const editor = useEditor({
     extensions: editorExtensions,
@@ -43,6 +43,7 @@ export function useDiaryEntryEditor({
     contentType: "markdown",
     editorProps: { attributes: { "aria-label": "Text", role: "textbox", class: styles.prose } },
     onUpdate: schedule,
+    onDestroy: flushPending,
   });
 
   const changeHeading = useCallback(

@@ -1,8 +1,6 @@
-import { useRef } from "react";
 import { DayTile } from "../../design-system/calendar/day-tile.tsx";
 import { MonthGrid } from "../../design-system/calendar/month-grid.tsx";
 import { Text } from "../../design-system/display/text.tsx";
-import { useScrollIntoView } from "../../hooks/use-scroll-into-view.ts";
 import {
   dayOfMonth,
   formatMonthTitle,
@@ -15,6 +13,10 @@ import { dayLabel } from "../../lib/diary-entry-text.ts";
 import { dayPath } from "../../routing/paths.ts";
 import { styles } from "./year.css.ts";
 
+function scrollToTop(section: HTMLElement | null) {
+  section?.scrollIntoView({ block: "start" });
+}
+
 export function YearMonthSection({
   yearMonth,
   today,
@@ -26,12 +28,10 @@ export function YearMonthSection({
   readonly written: Pick<ReadonlySet<IsoDate>, "has">;
   readonly isCurrent: boolean;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  useScrollIntoView(ref, isCurrent);
   const title = formatMonthTitle(yearMonth);
 
   return (
-    <section aria-label={title} className={styles.month} ref={ref}>
+    <section aria-label={title} className={styles.month} ref={isCurrent ? scrollToTop : undefined}>
       <Text align="center" as="h2" className={styles.monthTitle} size="lg" tone="muted">
         {title}
       </Text>

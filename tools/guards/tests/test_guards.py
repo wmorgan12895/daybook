@@ -178,20 +178,24 @@ def test_tailwind_ratchet_needs_its_baseline(tmp_path: Path) -> None:
     }
 
 
-def test_react_files_hold_one_component_and_no_inline_logic() -> None:
+def test_react_files_hold_one_component_no_inline_logic_and_no_effects() -> None:
     bad = "apps/web/src/screens/diary/bad.tsx"
+    hook = "apps/web/src/screens/diary/use-measured.ts"
+    effects = "effects are not used; code-guidelines.md names the tool for each job"
     inline = "function inline in a JSX prop; name it above the return"
     assert messages(react_structure.check(fixture("react_structure"))) == {
         f"{bad}: 2 components (First, Second); one per file",
         f"{bad}:5: comment inside JSX",
         f"{bad}:7: {inline}",
         f"{bad}:9: {inline}",
+        f"{hook}:1: useLayoutEffect: {effects}",
+        f"{hook}:4: useLayoutEffect: {effects}",
     }
 
 
 def test_feature_styles_use_tokens() -> None:
     bad = "apps/web/src/screens/diary/bad.css.ts:4"
-    hint = "use design-system/tokens.ts"
+    hint = "use design-system/foundations/tokens.ts"
     assert messages(style_tokens.check(fixture("style_tokens"))) == {
         f"{bad}: raw style value #fff; {hint}",
         f"{bad}: raw style value 4px; {hint}",

@@ -64,3 +64,7 @@ Choices that code cannot show, with the reason. Change one only with the owner.
   URL, so Android's back button, a refresh and links all restore it without a hand-built back
   stack. Screens reach it only through `routing` hooks, so moving it into context state later
   would change one folder.
+- No effects. `useEffect` does many jobs and makes each one ambiguous, so every job has one
+  named tool instead (listed in the code guidelines), and a guard holds the count at zero. The
+  diary is a store read with `useSyncExternalStore`, which is also the shape the phase 6 offline
+  store needs. The drawer is a native `<dialog>`, which handles Escape and traps focus itself.

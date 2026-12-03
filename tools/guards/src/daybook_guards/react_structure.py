@@ -1,4 +1,4 @@
-"""One component per file, no logic inline in JSX props, and no comments inside JSX."""
+"""One component per file, no logic inline in JSX props, no comments inside JSX, and no effects."""
 
 import re
 
@@ -12,10 +12,18 @@ COMPONENT = re.compile(
 PROP_ARROW = re.compile(r"\s[A-Za-z][\w-]*=(\{)\s*(?:async\s+)?(?:\([^()]*\)|[A-Za-z_]\w*)\s*=>")
 SETTER_CALL = re.compile(r"set[A-Z]\w*\([^()]*\)")
 JSX_COMMENT = re.compile(r"\{\s*/\*.*?\*/\s*\}", re.DOTALL)
+EFFECT = re.compile(r"\buse(?:Layout|Insertion)?Effect\b")
+EFFECT_ADVICE = "effects are not used; code-guidelines.md names the tool for each job"
 
 
 def check(repo: Repo) -> list[Problem]:
     problems: list[Problem] = []
+    for name in repo.matching(".ts", ".tsx", under=WEB_SRC):
+        problems.extend(
+            Problem(name, f"{match.group(0)}: {EFFECT_ADVICE}", number)
+            for number, line in enumerate(repo.lines(name), start=1)
+            if (match := EFFECT.search(line))
+        )
     for name in repo.matching(".tsx", under=WEB_SRC):
         text = repo.text(name)
         problems.extend(_components(name, text))

@@ -1,4 +1,4 @@
-interface Debounced {
+export interface Debounced {
   readonly schedule: () => void;
   /** Runs now if a run is waiting, so leaving the page never drops a save. */
   readonly flushPending: () => void;

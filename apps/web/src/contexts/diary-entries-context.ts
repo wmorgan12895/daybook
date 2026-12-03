@@ -1,7 +1,5 @@
 import { createContext, useContext } from "react";
-import type { DiaryEntries } from "../data/save-day.ts";
-
-type DiaryEntriesStatus = "loading" | "ready" | "error";
+import type { DiaryEntries, DiaryEntriesStatus } from "../data/diary-entries-store.ts";
 
 interface DiaryEntriesContextValue {
   readonly status: DiaryEntriesStatus;
@@ -19,5 +17,4 @@ function useDiaryEntries(): DiaryEntriesContextValue {
   return value;
 }
 
-export type { DiaryEntriesStatus };
 export { DiaryEntriesContext, useDiaryEntries };

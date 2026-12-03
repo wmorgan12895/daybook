@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import { DiaryEntriesProvider } from "../contexts/diary-entries-provider.tsx";
 import { apiRepository } from "../data/client.ts";
+import { createDiaryEntriesStore } from "../data/diary-entries-store.ts";
 import { paths } from "../routing/paths.ts";
 import { RedirectToDiary } from "../routing/redirect-to-diary.tsx";
 import { DayScreen } from "../screens/day/day-screen.tsx";
@@ -11,11 +12,11 @@ import { SettingsScreen } from "../screens/settings/settings-screen.tsx";
 import { YearScreen } from "../screens/year/year-screen.tsx";
 import { LoadGate } from "./load-gate.tsx";
 
-const repository = apiRepository();
+const store = createDiaryEntriesStore(apiRepository());
 
 export function App() {
   return (
-    <DiaryEntriesProvider repository={repository}>
+    <DiaryEntriesProvider store={store}>
       <BrowserRouter>
         <LoadGate>
           <Routes>

@@ -132,3 +132,14 @@ for (const [label, heading] of [
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   });
 }
+
+it("the menu closes with Escape and returns focus to its button", async ({ page }) => {
+  await page.goto("/");
+  const openMenu = page.getByRole("button", { name: "Open menu" });
+  await openMenu.click();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await capture(page, "menu");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await expect(openMenu).toBeFocused();
+});

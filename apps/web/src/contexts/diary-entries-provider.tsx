@@ -1,26 +1,15 @@
-import { type ReactNode, useCallback, useMemo } from "react";
-import type { DiaryEntryRepository } from "../data/client.ts";
-import { applyChange, saveDay } from "../data/save-day.ts";
+import { type ReactNode, useMemo, useSyncExternalStore } from "react";
+import type { DiaryEntriesStore } from "../data/diary-entries-store.ts";
 import { DiaryEntriesContext } from "./diary-entries-context.ts";
-import { useDiaryEntriesLoader } from "./use-diary-entries-loader.ts";
 
 export function DiaryEntriesProvider({
-  repository,
+  store,
   children,
 }: {
-  readonly repository: DiaryEntryRepository;
+  readonly store: DiaryEntriesStore;
   readonly children: ReactNode;
 }) {
-  const { status, entries, setEntries } = useDiaryEntriesLoader(repository);
-
-  const save = useCallback(
-    async (date: string, heading: string, body: string) => {
-      const change = await saveDay(repository, { date, heading, body }, new Date());
-      setEntries((current) => applyChange(current, change));
-    },
-    [repository, setEntries],
-  );
-
-  const value = useMemo(() => ({ status, entries, save }), [status, entries, save]);
+  const { status, entries } = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const value = useMemo(() => ({ status, entries, save: store.save }), [status, entries, store]);
   return <DiaryEntriesContext value={value}>{children}</DiaryEntriesContext>;
 }

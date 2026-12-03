@@ -24,6 +24,7 @@ Rules that are not broken. If one has to bend, say so in the change and add the 
 | A look only one screen or component has goes in a co-located `*.css.ts`, written with tokens.   | Typed, reviewable styles with no raw values and no inline styling.                     | guard: style tokens, guard: layering           |
 | No functions inline in JSX props, except a one-line state setter such as `() => setOpen(true)`. | Named handlers keep the render readable and the logic findable.                        | guard: react structure                         |
 | No comments inside JSX.                                                                         | The render should read on its own; names carry the meaning.                            | guard: react structure                         |
+| No `useEffect` or `useLayoutEffect`; use the tool for the job, listed under the tables.         | Effects do every job ambiguously; one named tool per job keeps a single way to do it.  | guard: react structure                         |
 | Data entering the app passes a Zod schema: API responses, browser storage and URL parameters.   | Those values are not ours until checked; everything past the boundary can trust types. | review                                         |
 | No console logging.                                                                             | Show the user what went wrong instead.                                                 | biome: noConsole                               |
 | No commented-out code.                                                                          | It is forgotten; version control keeps the history.                                    | review                                         |
@@ -55,6 +56,17 @@ Stylistic choices, kept for consistency.
 | Names say what a thing is in the diary's words: no `utils`, `helpers` or `misc`.                               | Vague names collect unrelated code.       | review                   |
 | Paths are built with `apps/web/src/routing/paths.ts`, never written by hand.                                   | One place to change a route.              | review                   |
 | Comments follow [comment-criteria.md](comment-criteria.md); tests follow [test-criteria.md](test-criteria.md). | Comments rot and partial tests mislead.   | review                   |
+
+## Instead of an effect
+
+- Something the user did: an event handler.
+- A value worked out from other values: calculate it during render.
+- State that should reset when a prop changes: give the component a `key`.
+- Data or events from outside React that change over time: a store with `subscribe` and
+  `getSnapshot`, read with `useSyncExternalStore` (see `apps/web/src/data/diary-entries-store.ts`).
+- Doing something to a DOM node when it appears: a ref callback.
+- A library's lifecycle, such as the editor closing: that library's own callback.
+- Something that happens once when the app starts: `apps/web/src/main.tsx`, outside React.
 
 ## Python
 

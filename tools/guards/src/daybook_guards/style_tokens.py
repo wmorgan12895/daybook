@@ -12,7 +12,11 @@ RAW_VALUE = re.compile(
 
 def check(repo: Repo) -> list[Problem]:
     return [
-        Problem(name, f"raw style value {match.group(0)}; use design-system/tokens.ts", number)
+        Problem(
+            name,
+            f"raw style value {match.group(0)}; use design-system/foundations/tokens.ts",
+            number,
+        )
         for name in repo.matching(".css.ts", under=WEB_SRC)
         for number, line in enumerate(repo.lines(name), start=1)
         for match in RAW_VALUE.finditer(line)
