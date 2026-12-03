@@ -34,7 +34,7 @@ jobs:
       - run: just setup
       - run: just verify
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verify-evidence
           path: .verify
