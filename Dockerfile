@@ -1,7 +1,7 @@
 # The single container: built website plus the API, used locally and (from phase 3) on Cloud Run.
 # Base images are pinned by digest so a rebuild cannot change silently; Dependabot bumps them.
 
-FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS web
+FROM node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS web
 RUN npm install --global pnpm@12.25.1
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
