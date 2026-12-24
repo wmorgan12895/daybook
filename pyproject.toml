@@ -19,11 +19,11 @@ dev = [
   "daybook-api",
   "daybook-guards",
   "daybook-seed",
-  "httpx2==2.17.0",
-  "hypothesis==6.170.27",
+  "httpx2==2.18.1",
+  "hypothesis==6.177.0",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
-  "ruff==0.17.6",
+  "ruff==0.17.7",
 ]
 
 [tool.ruff]
